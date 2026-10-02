@@ -31,3 +31,4 @@ C:\Users\Conner\Desktop\Indwell\backend\obj\Debug\net10.0\refint\backend.dll
 C:\Users\Conner\Desktop\Indwell\backend\obj\Debug\net10.0\backend.pdb
 C:\Users\Conner\Desktop\Indwell\backend\obj\Debug\net10.0\backend.genruntimeconfig.cache
 C:\Users\Conner\Desktop\Indwell\backend\obj\Debug\net10.0\ref\backend.dll
+C:\Users\Conner\Desktop\indwell\backend\obj\Debug\net10.0\backend.sourcelink.json

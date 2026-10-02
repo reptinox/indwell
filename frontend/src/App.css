@@ -1,184 +1,701 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* ========================================
+   GLOBAL
+   ======================================== */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+* {
+  box-sizing: border-box;
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
-}
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
   padding: 0;
+}
+
+body {
+  min-height: 100vh;
+
+  background-color: #ECE7DD;
+  color: #173B35;
+
+  font-family: "IBM Plex Sans KR", sans-serif;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+
+/* ========================================
+   HEADER
+   ======================================== */
+
+.header {
+  position: sticky;
+  top: 1rem;
+  z-index: 1000;
+
+  width: calc(100% - 2rem);
+  margin: 1rem auto 0;
+
+  padding: 0.6rem 2rem;
+
   display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
+  align-items: center;
+  justify-content: space-between;
 
-  .logo {
-    height: 18px;
-  }
+  background-color: #f5f1e8;
 
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
+  border-radius: 1rem;
 
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
+  box-shadow:
+    0 0.4rem 1.2rem rgba(23, 59, 53, 0.18);
 
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+.header:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 0.7rem 1.5rem rgba(23, 59, 53, 0.25);
 }
 
-.ticks {
-  position: relative;
+
+/* ----- Logo / Brand ----- */
+
+.header-brand {
+  display: flex;
+  align-items: center;
+
+  gap: 0.7rem;
+  padding-left: 0.5rem;
+}
+
+.header-logo-container {
+  width: 2.5rem;
+  height: 2.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: visible;
+}
+
+.header-logo {
+  width: 5rem;
+  height: 5rem;
+
+  object-fit: contain;
+  max-width: none;
+}
+
+.header-name {
+  color: #173B35;
+
+  font-size: 1.7rem;
+  font-weight: 300;
+}
+
+
+/* ----- Navigation ----- */
+
+.header-nav {
+  display: flex;
+  align-items: center;
+
+  gap: clamp(0.7rem, 1.5vw, 1.5rem);
+}
+
+.header-nav a {
+  display: flex;
+  align-items: center;
+
+  gap: 0.5rem;
+
+  padding: 0.35rem 1rem;
+
+  background-color: #ECE7DD;
+
+  color: #173B35;
+
+  font-size: 1rem;
+  font-weight: 500;
+
+  text-decoration: none;
+
+  border-radius: 0.75rem;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.header-nav a:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 0.4rem 0.8rem rgba(23, 59, 53, 0.15);
+}
+
+.header-nav img {
+  width: 1.6rem;
+  height: 1.6rem;
+
+  object-fit: contain;
+}
+
+
+/* ========================================
+   MAIN PAGE
+   ======================================== */
+
+.home {
+  width: 100%;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+}
+
+
+/* ========================================
+   WELCOME SECTION
+   ======================================== */
+
+.home-welcome {
   width: 100%;
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+  gap: clamp(2rem, 5vw, 6rem);
+
+  padding: clamp(1.5rem, 4vh, 3rem) 2rem;
+}
+
+
+/* ========================================
+   LEFT SIDE
+   ======================================== */
+
+.welcome-brand {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-logo {
+  display: block;
+
+  width: min(50%, 42rem);
+  height: auto;
+
+  object-fit: contain;
+}
+
+
+/* ========================================
+   RIGHT SIDE
+   ======================================== */
+
+.welcome-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 1.5rem;
+}
+
+.welcome-mission {
+  max-width: 34rem;
+}
+
+.welcome-mission p {
+  margin: 0;
+
+  color: #173B35;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  font-style: italic;
+  font-weight: 400;
+
+  line-height: 1.5;
+  text-align: left;
+
+  transition: text-shadow 0.4s ease;
+}
+
+.welcome-mission p:hover {
+  text-shadow: 0 0.2rem 0.5rem rgba(23, 59, 53, 0.2);
+}
+
+
+/* ========================================
+   SIGN UP / LOG IN
+   ======================================== */
+
+.welcome-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 1rem;
+}
+
+.welcome-actions a {
+  padding: 0.55rem 1.5rem;
+
+  border-radius: 0.75rem;
+
+  font-family: "IBM Plex Sans KR", sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+
+  text-decoration: none;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.welcome-actions a:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 0.4rem 0.8rem rgba(23, 59, 53, 0.18);
+}
+
+
+/* Primary button */
+
+.signup-button {
+  background-color: #173B35;
+  color: #f5f1e8;
+}
+
+
+/* Secondary button */
+
+.login-button {
+  background-color: #f5f1e8;
+  color: #173B35;
+
+  border: 1px solid rgba(23, 59, 53, 0.2);
+}
+
+
+/* ========================================
+   HOME CARDS
+   ======================================== */
+
+.home-card-grid {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+
+/* ----- Individual Card ----- */
+
+.home-card {
+  min-width: 0;
+  min-height: 14rem;
+
+  padding: clamp(1.25rem, 2vw, 2rem);
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: #f5f1e8;
+
+  color: #173B35;
+
+  border: 1px solid rgba(23, 59, 53, 0.10);
+  border-radius: 1rem;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0.4rem 1.2rem rgba(23, 59, 53, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow: 0 0.7rem 1.5rem rgba(23, 59, 53, 0.25);
+}
+
+
+/* ----- Card Icon ----- */
+
+.home-card-icon {
+  width: 4.5rem;
+  height: 4.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 1.25rem;
+
+  background-color: #ECE7DD;
+
+  border-radius: 50%;
+}
+
+.home-card-icon img {
+  width: 3.4rem;
+  height: 3.4rem;
+
+  object-fit: contain;
+}
+
+
+/* ----- Card Text ----- */
+
+.home-card h2 {
+  margin: 0 0 0.6rem;
+
+  color: #173B35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.home-card p {
+  margin: 0;
+
+  color: #6F806A;
+
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+
+/* ----- Card Arrow ----- */
+
+.home-card-arrow {
+  margin-top: auto;
+  align-self: flex-end;
+
+  padding-top: 1rem;
+
+  color: #173B35;
+
+  font-size: 2.2rem;
+  font-weight: 300;
+
+  line-height: 1;
+}
+
+
+/* ========================================
+   SCRIPTURE SECTION
+   ======================================== */
+
+/*
+   We'll build the actual Colossians 3:16 card next.
+
+   This section intentionally creates breathing room
+   between the four navigation cards and the verse.
+*/
+
+.scripture-section {
+  width: 100%;
+
+  padding-top: clamp(4rem, 8vh, 7rem);
+  padding-bottom: 2rem;
+}
+
+/* ========================================
+   SCRIPTURE CARD
+   ======================================== */
+
+.scripture-section {
+  width: 100%;
+
+  /* Much less space between home cards and verse */
+  padding-top: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+.scripture-card {
+  position: relative;
+  overflow: hidden;
+
+  width: 100%;
+  min-height: 7rem;
+
+  display: flex;
+  align-items: center;
+
+  /* Less vertical padding */
+  padding: 1.25rem 2rem 1.25rem 4rem;
+
+  background-color: #f5f1e8;
+
+  border: 1px solid rgba(23, 59, 53, 0.10);
+  border-radius: 1rem;
+
+  box-shadow:
+    0 0.4rem 1.2rem rgba(23, 59, 53, 0.18);
+
+  transition: box-shadow 0.4s ease;
+}
+
+.scripture-card:hover {
+  box-shadow:
+    0 0.8rem 1.8rem rgba(23, 59, 53, 0.25);
+}
+
+.scripture-text {
+  position: relative;
+  z-index: 2;
+
+  /* Give the verse plenty of horizontal room */
+  max-width: 80%;
+  text-align: left;
+}
+
+.scripture-text blockquote {
+  margin: 0;
+
+  color: #173B35;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  font-style: italic;
+  font-weight: 400;
+
+  line-height: 1.2;
+
+  /* Keep the verse on one line */
+  white-space: nowrap;
+}
+
+.scripture-text p {
+  margin: 0.5rem 0 0;
+
+  color: #6F806A;
+
+  font-family: "IBM Plex Sans KR", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+
+  letter-spacing: 0.04rem;
+  text-align: left;
+}
+
+.scripture-leaves {
+  position: absolute;
+
+  right: -3rem;
+  bottom: -4.5rem;
+
+  width: clamp(25rem, 45vw, 50rem);
+  height: auto;
+
+  object-fit: contain;
+
+  opacity: 0.85;
+  transform: rotate(13deg);
+  transition: transform 0.6s ease;
+}
+
+.scripture-card:hover .scripture-leaves {
+  transform: rotate(15deg) scale(1.06);
+}
+
+/* ========================================
+   Find Verses Page
+   ======================================== */
+
+.find-page {
+  width: 100%;
+  padding: 1rem clamp(2rem, 4vw, 5rem);
+}
+
+.find-heading {
+  margin-bottom: 2rem;
+}
+
+.find-heading h1 {
+  margin-bottom: 0.4rem;
+  font-size: 2rem;
+  color: #173B35;
+}
+
+.find-heading p {
+  margin: 0;
+  color: #6F806A;
+}
+
+.find-search {
+  display: flex;
+  width: 27rem;
+  margin: 0 auto 2rem;
+
+  background-color: #f5f1e8;
+  border-radius: 1rem;
+
+  box-shadow: 0 0.4rem 1.2rem rgba(23, 59, 53, 0.12);
+
+  transition: box-shadow 0.3s ease;
+}
+
+.find-search:focus-within {
+  box-shadow: 0 0.5rem 1.4rem rgba(23, 59, 53, 0.2);
+}
+
+.find-search input {
+  flex: 1;
+  min-width: 0;
+
+  padding: 1rem 1.25rem;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: #173B35;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.find-search input::placeholder {
+  color: #6F806A;
+}
+
+.find-search button {
+  margin: 0.4rem;
+  padding: 0 1.5rem;
+
+  border: none;
+  border-radius: 0.75rem;
+
+  background-color: #173B35;
+  color: #f5f1e8;
+
+  font-family: inherit;
+  font-size: 1rem;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.find-search button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.3rem 0.7rem rgba(23, 59, 53, 0.25);
+}
+
+.find-topics h2 {
+  color: #173B35;
+  padding-bottom: 1rem;
+}
+
+/* ========================================
+   TOPIC CARDS
+   ======================================== */
+
+.topic-card-grid {
+  width: 75%;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+
+/* ----- Individual Card ----- */
+
+.topic-card {
+  min-width: 0;
+
+  padding: clamp(1.25rem, 2vw, 2rem);
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: #f5f1e8;
+
+  color: #173B35;
+
+  border: 1px solid rgba(23, 59, 53, 0.10);
+  border-radius: 1rem;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0.4rem 1.2rem rgba(23, 59, 53, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.topic-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow: 0 0.7rem 1.5rem rgba(23, 59, 53, 0.25);
+}
+
+
+/* ----- Card Text ----- */
+
+.topic-card h2 {
+  margin: 0 0 0.6rem;
+
+  color: #173B35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.topic-card p {
+  margin: 0;
+
+  color: #6F806A;
+
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+
+/* ----- Card Arrow ----- */
+
+.topic-card-arrow {
+  margin-top: auto;
+  align-self: flex-end;
+
+  padding-top: 1rem;
+
+  color: #173B35;
+
+  font-size: 2.2rem;
+  font-weight: 300;
+
+  line-height: 1;
 }
