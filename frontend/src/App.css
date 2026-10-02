@@ -699,3 +699,218 @@ body {
 
   line-height: 1;
 }
+
+
+/* ========================================
+   SEARCH RESULTS
+   ========================================= */
+
+.search-results {
+  width: 75%;
+  margin: 0 auto;
+}
+
+
+/* ----- Results Heading ----- */
+
+.search-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 1rem;
+}
+
+.search-results-heading h2 {
+  margin: 0;
+
+  color: #173B35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.search-results-heading span {
+  color: #6F806A;
+
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+
+/* ----- Results List ----- */
+
+.search-results-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.8rem;
+}
+
+
+/* ----- Individual Result Card ----- */
+
+.search-result-card {
+  display: flex;
+  align-items: left;
+  justify-content: space-between;
+
+  gap: 2rem;
+
+  padding: 1rem 1.25rem;
+
+  background-color: #f5f1e8;
+
+  border: 1px solid rgba(23, 59, 53, 0.10);
+  border-radius: 1rem;
+
+  box-shadow:
+    0 0.3rem 1rem rgba(23, 59, 53, 0.12);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-result-card:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 0.5rem 1.2rem rgba(23, 59, 53, 0.18);
+}
+
+
+/* ----- Verse Content ----- */
+
+.search-result-content {
+  min-width: 0;
+  text-align: left;
+  flex: 1;
+}
+
+.search-result-content h3 {
+  margin: 0 0 0.35rem;
+
+  color: #173B35;
+
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.search-result-content p {
+  margin: 0;
+
+  color: #6F806A;
+
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+
+/* ----- Add Verse Button ----- */
+
+.search-result-add {
+  flex-shrink: 0;
+
+  width: 2.5rem;
+  height: 2.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  background-color: #ECE7DD;
+  color: #173B35;
+
+  border: none;
+  border-radius: 50%;
+
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-result-add:hover {
+  transform: scale(1.08);
+
+  background-color: #e3ddd1;
+
+  box-shadow:
+    0 0.25rem 0.6rem rgba(23, 59, 53, 0.15);
+}
+
+
+/* ----- Load More Button ----- */
+
+.load-more-button {
+  display: block;
+
+  margin: 1.5rem auto 0;
+  padding: 0.7rem 1.75rem;
+
+  background-color: #173B35;
+  color: #ECE7DD;
+
+  border: none;
+  border-radius: 0.75rem;
+
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0.3rem 0.8rem rgba(23, 59, 53, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.load-more-button:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 0.5rem 1rem rgba(23, 59, 53, 0.25);
+}
+
+
+/* ========================================
+   NO SEARCH RESULTS
+   ========================================= */
+
+.no-search-results {
+  width: 75%;
+
+  margin: 2rem auto 0;
+
+  text-align: center;
+}
+
+.no-search-results h2 {
+  margin: 0 0 0.5rem;
+
+  color: #173B35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.no-search-results p {
+  margin: 0;
+
+  color: #6F806A;
+
+  font-size: 1rem;
+}

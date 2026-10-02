@@ -71,6 +71,7 @@ app.MapGet("/api/bible/search-test", async (
 
 app.MapGet("/api/bible/search", async (
     string q,
+    int offset,
     IHttpClientFactory httpClientFactory,
     IConfiguration configuration) =>
 {
@@ -84,7 +85,7 @@ app.MapGet("/api/bible/search", async (
 
     var url =
         $"https://api.scripture.api.bible/v1/bibles/{bibleId}/search" +
-        $"?query={Uri.EscapeDataString(q)}&limit=10";
+        $"?query={Uri.EscapeDataString(q)}&limit=10&offset={offset}";
 
     var response = await client.GetAsync(url);
 
