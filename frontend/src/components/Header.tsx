@@ -4,37 +4,39 @@ import BibleIcon from '../assets/BibleIcon.png'
 import MagnifierIcon from '../assets/MagnifierIcon.png'
 import ProfileIcon from '../assets/ProfileIcon.png'
 
+import { Link } from 'react-router-dom'
+
 function Header() {
   return (
     <header className="header">
-      <div className="header-logo-container">
+      <Link to="/" className="header-logo-container">
         <img
           className="header-logo"
           src={IndwellBannerSoloLogo}
-          alt=""
+          alt="Indwell"
         />
-      </div>
+      </Link>
 
       <nav className="header-nav">
-        <a href="#">
+        <Link to="/memorize">
           <img src={BookIcon} alt="" />
           <span>Memorize</span>
-        </a>
+        </Link>
 
-        <a href="#">
+        <Link to="/bible">
           <img src={BibleIcon} alt="" />
           <span>Bible</span>
-        </a>
+        </Link>
 
-        <a href="#">
+        <Link to="/find">
           <img src={MagnifierIcon} alt="" />
           <span>Find</span>
-        </a>
+        </Link>
 
-        <a href="#">
+        <Link to="/profile">
           <img src={ProfileIcon} alt="" />
           <span>Profile</span>
-        </a>
+        </Link>
       </nav>
     </header>
   )
