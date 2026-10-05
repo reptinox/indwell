@@ -532,6 +532,7 @@ body {
 }
 
 .find-heading {
+  margin-top: -1rem;
   margin-bottom: 2rem;
 }
 
@@ -1283,4 +1284,192 @@ body {
 .chapter-navigation button:disabled {
   opacity: 0.3;
   cursor: default;
+}
+
+
+/* ========================================
+   PROFILE PAGE
+   ========================================= */
+
+.profile-page {
+  padding: 3rem 2rem;
+  color: #173B35;
+}
+
+.profile-page > h1 {
+  margin: 0 0 2rem;
+  text-align: center;
+
+  font-size: 2rem;
+  font-weight: 500;
+  color: #173B35;
+}
+
+.profile-cards {
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 1.25rem 1.5rem;
+
+  background-color: #f5f1e8;
+  border-radius: 1rem;
+
+  box-shadow: 0 0.3rem 1rem rgba(23, 59, 53, 0.12);
+
+  cursor: pointer;
+
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.profile-card h2 {
+  margin: 0 0 0.3rem;
+
+  color: #173B35;
+  font-size: 1.15rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.profile-card p {
+  margin: 0;
+
+  color: #6F806A;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.profile-arrow {
+  color: #173B35;
+  font-size: 1.5rem;
+
+  transition: transform 0.2s ease;
+}
+
+.profile-card:hover {
+  box-shadow: 0 0.6rem 1.3rem rgba(23, 59, 53, 0.2);
+  transform: translateY(-2px);
+}
+
+.profile-card:hover .profile-arrow {
+  transform: translateX(0.5rem);
+}
+
+
+/* ========================================
+   PROFILE DETAIL CARD
+   ========================================= */
+
+.profile-detail-card {
+  position: relative;
+
+  width: 100%;
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.75rem;
+
+  box-sizing: border-box;
+
+  background-color: #f5f1e8;
+  border-radius: 1rem;
+
+  box-shadow: 0 0.3rem 1rem rgba(23, 59, 53, 0.12);
+
+  transition: box-shadow 0.2s ease;
+}
+
+.profile-detail-card:hover {
+  box-shadow: 0 0.6rem 1.3rem rgba(23, 59, 53, 0.2);
+}
+
+.profile-detail-card h2 {
+  margin: 0 0 1.5rem;
+  text-align: center;
+
+  color: #173B35;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.profile-detail-card p {
+  margin: 0;
+  text-align: center;
+
+  color: #6F806A;
+  font-size: 0.95rem;
+}
+
+
+/* ========================================
+   BACK ARROW
+   ========================================= */
+
+.profile-back {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+
+  padding: 0;
+
+  border: none;
+  background: none;
+
+  color: #173B35;
+  font-family: inherit;
+  font-size: 1.5rem;
+
+  cursor: pointer;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.profile-back:hover {
+  color: #6F806A;
+  transform: translateX(-0.2rem);
+}
+
+
+/* ========================================
+   TRANSLATION DROPDOWN
+   ========================================= */
+
+.profile-detail-card select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+
+  box-sizing: border-box;
+
+  border: 1px solid #6F806A;
+  border-radius: 0.6rem;
+
+  background-color: #ECE7DD;
+  color: #173B35;
+
+  font-family: inherit;
+  font-size: 1rem;
+
+  cursor: pointer;
+  outline: none;
+
+  transition:
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.profile-detail-card select:focus {
+  box-shadow: 0 0 0 2px rgba(111, 128, 106, 0.2);
 }

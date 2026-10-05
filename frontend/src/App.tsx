@@ -5,6 +5,7 @@ import Header from './components/Header'
 import Home from './pages/Home'
 import FindVerses from './pages/FindVerses'
 import Bible from './pages/Bible'
+import Profile from './pages/Profile'
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/find" element={<FindVerses />} />
         <Route path="/bible" element={<Bible />} />
+        <Route path="/profile" element={<Profile />} />
       </Routes>
     </>
   )
