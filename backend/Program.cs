@@ -97,5 +97,28 @@ app.MapGet("/api/bible/search", async (
     );
 });
 
+app.MapGet("/api/bible/chapter", async (
+    string chapterId,
+    IHttpClientFactory httpClientFactory,
+    IConfiguration configuration) =>
+{
+    var apiKey = configuration["ApiBible:ApiKey"];
+
+    var client = httpClientFactory.CreateClient();
+    client.DefaultRequestHeaders.Add("api-key", apiKey);
+
+    // NIV 2011
+    var bibleId = "78a9f6124f344018-01";
+
+    var url =
+        $"https://api.scripture.api.bible/v1/bibles/{bibleId}/chapters/{chapterId}" +
+        "?content-type=html&include-notes=false&include-titles=true&include-chapter-numbers=false&include-verse-numbers=true";
+
+    var response = await client.GetAsync(url);
+    var content = await response.Content.ReadAsStringAsync();
+
+    return Results.Content(content, "application/json");
+});
+
 
 app.Run();

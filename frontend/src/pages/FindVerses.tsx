@@ -1,5 +1,6 @@
 import TopicCard from '../components/TopicCard'
 import { useState } from 'react'
+import { bibleBooks } from "../data/BibleBooks"
 
 interface SearchResult {
   id: string
@@ -58,6 +59,22 @@ function FindVerses() {
     setHasMore(newVerses.length === 10)
   }
 
+  function formatReference(verse: SearchResult) {
+    const parts = verse.id.split(".")
+
+    const bookId = parts[0]
+    const chapter = parts[1]
+    const verseNumber = parts[2]
+
+    const book = bibleBooks.find(
+      (book) => book.id === bookId
+    )
+
+    if (!book) return verse.reference
+
+    return `${book.name} ${chapter}:${verseNumber}`
+  }
+
   return (
     <main className="find-page">
 
@@ -68,7 +85,13 @@ function FindVerses() {
         </p>
       </section>
 
-      <section className="find-search">
+      <form
+        className="find-search"
+        onSubmit={(event) => {
+          event.preventDefault()
+          searchBible()
+        }}
+      >
         <input
           type="text"
           placeholder="Search Scripture..."
@@ -76,10 +99,10 @@ function FindVerses() {
           onChange={(event) => setSearch(event.target.value)}
         />
 
-        <button type="button" onClick={searchBible}>
+        <button type="submit">
           Search
         </button>
-      </section>
+      </form>
 
       {/* Search Results */}
       {hasSearched && results.length > 0 && (
@@ -95,7 +118,7 @@ function FindVerses() {
               <div className="search-result-card" key={verse.id}>
 
                 <div className="search-result-content">
-                  <h3>{verse.reference}</h3>
+                  <h3>{formatReference(verse)}</h3>
                   <p>{verse.text}</p>
                 </div>
 
