@@ -1,10 +1,21 @@
 import { useState } from "react"
+import { useAuth } from "../auth/AuthContext"
 
 function Profile() {
   const [profileView, setProfileView] = useState<
     "main" | "account" | "translation" | "schedule"
   >("main")
-  const [preferredTranslation, setPreferredTranslation] = useState("NIV")
+  const { user, logout } = useAuth()
+  const [preferredTranslation, setPreferredTranslation] = useState(user?.preferredTranslation ?? "NIV")
+  const [logoutError, setLogoutError] = useState("")
+  const [loggingOut, setLoggingOut] = useState(false)
+  async function handleLogout() {
+    setLoggingOut(true)
+    setLogoutError("")
+    try { await logout() }
+    catch { setLogoutError("Unable to log out. Please try again.") }
+    finally { setLoggingOut(false) }
+  }
 
   return (
     <>
@@ -22,7 +33,7 @@ function Profile() {
               >
                 <div>
                   <h2>Account</h2>
-                  <p>user@email.com</p>
+                  <p>{user?.email ?? "Loading..."}</p>
                 </div>
 
                 <span className="profile-arrow">→</span>
@@ -70,7 +81,9 @@ function Profile() {
               </button>
 
               <h2>Account Information</h2>
-              <p>user@email.com</p>
+              <button className="profile-logout" type="button" disabled={loggingOut} onClick={handleLogout}>{loggingOut ? 'Logging out…' : 'Log Out'}</button>
+              {logoutError && <p role="alert">{logoutError}</p>}
+              <p>{user?.email ?? "Loading..."}</p>
             </div>
           </>
         )}

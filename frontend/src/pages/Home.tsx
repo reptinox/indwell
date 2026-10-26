@@ -1,5 +1,7 @@
 import '../App.css'
 import HomeCard from '../components/HomeCard'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 
 //images
 import BookIcon from '../assets/BookIcon.png'
@@ -10,6 +12,7 @@ import LineArtLeaves from '../assets/LineArtLeaves.png'
 import IndwellBannerLogoHomePage from '../assets/IndwellBannerLogoHomePage.png'
 
 function Home() {
+  const { user, loading } = useAuth()
   return (
     <>
     <main className="home">
@@ -31,13 +34,10 @@ function Home() {
           </div>
 
           <div className="welcome-actions">
-            <a className="signup-button" href="#">
-              Sign Up
-            </a>
-
-            <a className="login-button" href="#">
-              Log In
-            </a>
+            {!loading && (user ? <Link className="login-button" to="/profile">My Profile</Link> : <>
+              <Link className="signup-button" to="/signup">Sign Up</Link>
+              <Link className="login-button" to="/login">Log In</Link>
+            </>)}
           </div>
         </div>
     </section>
