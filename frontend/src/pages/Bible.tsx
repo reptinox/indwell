@@ -21,7 +21,7 @@ function Bible() {
     const chapterId = `${book.id}.${chapter}`
 
     const response = await fetch(
-        `https://localhost:7277/api/bible/chapter?chapterId=${chapterId}`
+        `/api/bible/chapter?chapterId=${chapterId}`
     )
 
     const data = await response.json()

@@ -20,7 +20,7 @@ function FindVerses() {
   
   async function searchBible() {
     const response = await fetch(
-        `https://localhost:7277/api/bible/search?q=${encodeURIComponent(search)}&offset=0`
+        `/api/bible/search?q=${encodeURIComponent(search)}&offset=0`
     )
 
     const data = await response.json()
@@ -35,7 +35,7 @@ function FindVerses() {
 
   async function loadMore() {
     const response = await fetch(
-      `https://localhost:7277/api/bible/search?q=${encodeURIComponent(lastSearch)}&offset=${offset}`
+      `/api/bible/search?q=${encodeURIComponent(lastSearch)}&offset=${offset}`
     )
 
     const data = await response.json()
