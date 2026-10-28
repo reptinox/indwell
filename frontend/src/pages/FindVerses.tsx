@@ -1,6 +1,7 @@
 import TopicCard from '../components/TopicCard'
 import { useState } from 'react'
 import { bibleBooks } from "../data/BibleBooks"
+import { useAuth } from '../auth/AuthContext'
 
 interface SearchResult {
   id: string
@@ -15,28 +16,41 @@ function FindVerses() {
   const [lastSearch, setLastSearch] = useState('')
   const [offset, setOffset] = useState(0)
   const [hasMore, setHasMore] = useState(true)
+  const { user } = useAuth()
+  const preferredTranslation = user?.preferredTranslation ?? "NIV"
+  const [resultsTranslation, setResultsTranslation] = useState(preferredTranslation)
+  
 
   
   
   async function searchBible() {
     const response = await fetch(
-        `/api/bible/search?q=${encodeURIComponent(search)}&offset=0`
+      `/api/bible/search?q=${encodeURIComponent(search)}&offset=0&translation=${encodeURIComponent(preferredTranslation)}`
     )
 
-    const data = await response.json()
+    if (!response.ok) {
+      throw new Error("Unable to search Scripture.")
+    }
 
-    setResults(data.data.verses)
+    const data = await response.json()
+    const newVerses = data.data.verses
+
+    setResults(newVerses)
     setLastSearch(search)
+    setResultsTranslation(preferredTranslation)
     setHasSearched(true)
     setOffset(10)
-    const newVerses = data.data.verses
     setHasMore(newVerses.length === 10)
   }
 
   async function loadMore() {
     const response = await fetch(
-      `/api/bible/search?q=${encodeURIComponent(lastSearch)}&offset=${offset}`
+      `/api/bible/search?q=${encodeURIComponent(lastSearch)}&offset=${offset}&translation=${encodeURIComponent(resultsTranslation)}`
     )
+
+    if (!response.ok) {
+      throw new Error("Unable to load more verses.")
+    }
 
     const data = await response.json()
     const newVerses = data.data.verses
@@ -110,7 +124,7 @@ function FindVerses() {
 
           <div className="search-results-heading">
             <h2>Search Results for "{lastSearch}"</h2>
-            <span>NIV</span>
+            <span>{resultsTranslation}</span>
           </div>
 
           <div className="search-results-list">

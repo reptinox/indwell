@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../auth/AuthContext'
+import { saveLastReadPassage } from '../services/lastReadService'
 import { bibleBooks, type BibleBook } from '../data/BibleBooks'
 
 function Bible() {
@@ -8,6 +10,12 @@ function Bible() {
   const [displayedChapter, setDisplayedChapter] = useState<number | null>(null)
   const [passage, setPassage] = useState("")
   const passageRef = useRef<HTMLHeadingElement>(null)
+  const { user, loading: authLoading, updateUser } = useAuth()
+  const preferredTranslation = user?.preferredTranslation ?? "NIV"
+  const [chapterLoading, setChapterLoading] = useState(false)
+  const [chapterError, setChapterError] = useState("")
+  const restoredKey = useRef<string | null>(null)
+  const requestId = useRef(0)
 
   const oldTestament = bibleBooks.filter(
     (book) => book.testament === "Old"
@@ -17,28 +25,88 @@ function Bible() {
     (book) => book.testament === "New"
   )
 
-  async function loadChapter(book: BibleBook, chapter: number) {
+  async function loadChapter(
+    book: BibleBook,
+    chapter: number,
+    savePosition = true,
+    scrollToPassage = true
+    ) {
+    const currentRequest = ++requestId.current
     const chapterId = `${book.id}.${chapter}`
 
-    const response = await fetch(
-        `/api/bible/chapter?chapterId=${chapterId}`
-    )
+    setChapterLoading(true)
+    setChapterError("")
 
-    const data = await response.json()
+    try {
+        const response = await fetch(
+        `/api/bible/chapter?chapterId=${encodeURIComponent(chapterId)}&translation=${encodeURIComponent(preferredTranslation)}`
+        )
 
-    console.log(data)
+        if (!response.ok) {
+        throw new Error("Unable to load Bible chapter.")
+        }
 
-    setPassage(data.data.content)
-    setDisplayedBook(book)
-    setDisplayedChapter(chapter)
+        const data = await response.json()
 
-    setTimeout(() => {
-        passageRef.current?.scrollIntoView({
+        // Ignore an outdated request
+        if (currentRequest !== requestId.current) return
+
+        setPassage(data.data.content)
+        setDisplayedBook(book)
+        setDisplayedChapter(chapter)
+        setSelectedBook(book)
+        setSelectedChapter(chapter)
+
+        if (savePosition) {
+        try {
+            const updatedUser = await saveLastReadPassage(book.id, chapter)
+
+            if (currentRequest === requestId.current) {
+            updateUser(updatedUser)
+            }
+        } catch {
+            console.error("Unable to save reading position.")
+        }
+        }
+
+        if (scrollToPassage) {
+        setTimeout(() => {
+            passageRef.current?.scrollIntoView({
             behavior: "smooth",
             block: "start"
-        })
-    }, 0)
-  }
+            })
+        }, 0)
+        }
+    } catch {
+        if (currentRequest === requestId.current) {
+        setChapterError("Unable to load this chapter. Please try again.")
+        }
+    } finally {
+        if (currentRequest === requestId.current) {
+        setChapterLoading(false)
+        }
+    }
+    }
+
+  useEffect(() => {
+    if (authLoading || !user) return
+
+    const key = `${user.id}:${preferredTranslation}`
+
+    if (restoredKey.current === key) return
+
+    restoredKey.current = key
+
+    if (!user.lastReadBook || !user.lastReadChapter) return
+
+    const book = bibleBooks.find(
+        (book) => book.id === user.lastReadBook
+    )
+
+    if (!book) return
+
+    void loadChapter(book, user.lastReadChapter, false, false)
+  }, [authLoading, user, preferredTranslation])
 
   function changeChapter(direction: "previous" | "next") {
     if (!displayedBook || !displayedChapter) return
@@ -85,6 +153,14 @@ function Bible() {
 
   return (
     <main className="bible-page">
+        {chapterLoading && (
+          <p role="status">Loading chapter...</p>
+        )}
+
+        {chapterError && (
+          <p role="alert">{chapterError}</p>
+        )}
+
         <div
         className={`bible-reader ${
             displayedBook && displayedChapter ? "passage-open" : ""
@@ -176,9 +252,12 @@ function Bible() {
       </section>
       {displayedBook && displayedChapter && (
         <section className="bible-passage">
-        <h1 ref={passageRef}>
+        <div className="bible-passage-heading">
+          <h1 ref={passageRef}>
             {displayedBook.name} {displayedChapter}
-        </h1>
+          </h1>
+          <span>{preferredTranslation}</span>
+        </div>
 
         <div
           className="passage-text"

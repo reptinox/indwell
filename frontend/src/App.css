@@ -1191,6 +1191,23 @@ body {
   font-weight: 500;
 }
 
+.bible-passage-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bible-passage-heading h1 {
+  margin: 0;
+}
+
+.bible-passage-heading span {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #6F806A;
+}
+
 
 /* ========================================
    PASSAGE TEXT
@@ -1657,3 +1674,241 @@ body {
     transform: none;
   }
 }
+
+
+/* ========================================
+   PROFILE SETTINGS
+   ======================================== */
+
+
+.reminder-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.reminder-enable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.reminder-enable h3,
+.reminder-section h3 {
+  margin: 0;
+  color: #173b35;
+  font-size: 1rem;
+}
+
+.reminder-enable p,
+.reminder-section p {
+  margin: 0.4rem 0 0;
+  color: #6f806a;
+  font-size: 0.9rem;
+}
+
+/* Toggle switch */
+
+.reminder-switch {
+  position: relative;
+  display: inline-flex;
+  width: 50px;
+  height: 28px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.reminder-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.reminder-switch-track {
+  width: 100%;
+  height: 100%;
+  background: #b7bdb4;
+  border-radius: 100px;
+  transition: background 0.2s;
+}
+
+.reminder-switch-track::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  top: 3px;
+  left: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.reminder-switch input:checked + .reminder-switch-track {
+  background: #6f806a;
+}
+
+.reminder-switch input:checked + .reminder-switch-track::before {
+  transform: translateX(22px);
+}
+
+.reminder-switch input:focus-visible + .reminder-switch-track {
+  outline: 2px solid #173b35;
+  outline-offset: 3px;
+}
+
+/* Sections */
+
+.reminder-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #d9dfd5;
+}
+
+/* Larger radio choices */
+
+.reminder-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  border: 1px solid #d9dfd5;
+  border-radius: 0.65rem;
+  cursor: pointer;
+}
+
+.reminder-radio:has(input:checked) {
+  border-color: #6f806a;
+  background: #e8ede3;
+}
+
+.reminder-radio input {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex-shrink: 0;
+  accent-color: #173b35;
+  cursor: pointer;
+}
+
+.reminder-radio span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.reminder-radio strong {
+  color: #173b35;
+}
+
+.reminder-radio small {
+  color: #6f806a;
+  font-size: 0.8rem;
+}
+
+/* Time selectors */
+
+.reminder-time {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.reminder-time select,
+.reminder-section > select {
+  padding: 0.7rem;
+  border: 1px solid #d9dfd5;
+  border-radius: 0.5rem;
+  background: #f5f1e8;
+  color: #173b35;
+  font: inherit;
+}
+
+.reminder-time select {
+  flex: 1;
+  min-width: 0;
+}
+
+.reminder-time button,
+.reminder-add {
+  padding: 0.7rem 1rem;
+  border: 1px solid #6f806a;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #173b35;
+  cursor: pointer;
+}
+
+.reminder-time button:hover,
+.reminder-add:hover {
+  background: #e5e9df;
+}
+
+/* Schedule note */
+
+.reminder-schedule-note {
+  padding: 1rem;
+  background: #e8ede3;
+  border-radius: 0.65rem;
+}
+
+.reminder-schedule-note p {
+  margin: 0 0 0.5rem;
+  color: #173b35;
+  font-size: 0.9rem;
+}
+
+.reminder-schedule-note button {
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: #526e58;
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Save */
+
+.reminder-save {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: #173b35;
+  color: #fff;
+  border: none;
+  border-radius: 0.6rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reminder-save:hover:not(:disabled) {
+  background: #285449;
+}
+
+.reminder-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reminder-error {
+  color: #a12d2d;
+}
+
+.reminder-success {
+  color: #326c45;
+}
+
+@media (max-width: 600px) {
+  .reminder-time {
+    flex-wrap: wrap;
+  }
+}
+
