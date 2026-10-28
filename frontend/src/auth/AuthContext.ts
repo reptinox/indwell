@@ -4,7 +4,10 @@ export interface User {
   id: number
   email: string
   preferredTranslation: string
+  lastReadBook: string | null
+  lastReadChapter: number | null
 }
+
 export interface AuthState {
   user: User | null
   loading: boolean
@@ -12,7 +15,9 @@ export interface AuthState {
   refresh: () => Promise<void>
   authenticate: (mode: 'login' | 'register', email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  updateUser: (user: User) => void
 }
+
 export const AuthContext = createContext<AuthState | null>(null)
 export function useAuth() {
   const context = useContext(AuthContext)

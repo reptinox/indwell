@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using Npgsql;
 using backend.Data;
+using backend.Endpoints;
 using Microsoft.EntityFrameworkCore;
 using backend.Models;
 using Microsoft.AspNetCore.Identity;
@@ -74,15 +75,20 @@ app.UseAuthorization();
 // Cross-origin JavaScript must pass the explicit CORS allowlist above.
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/api/auth") &&
+    // Protect authentication and reminder settings from unwanted requests
+    if ((context.Request.Path.StartsWithSegments("/api/auth") ||
+         context.Request.Path.StartsWithSegments("/api/reminder-preferences")) &&
         context.Request.Method != "GET" &&
         context.Request.Headers["X-Indwell-Request"] != "1")
     {
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         return;
     }
+
+    // Prevent authentication responses from being cached
     if (context.Request.Path.StartsWithSegments("/api/auth"))
         context.Response.Headers.CacheControl = "no-store";
+
     await next();
 });
 
@@ -156,6 +162,7 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
 app.MapGet("/api/bible/search", async (
     string q,
     int offset,
+    string? translation,
     IHttpClientFactory httpClientFactory,
     IConfiguration configuration) =>
 {
@@ -165,7 +172,10 @@ app.MapGet("/api/bible/search", async (
 
     client.DefaultRequestHeaders.Add("api-key", apiKey);
 
-    var bibleId = "78a9f6124f344018-01"; // NIV 2011
+    var bibleId = GetBibleId(translation ?? "NIV");
+
+    if (bibleId is null)
+        return Results.BadRequest(new { message = "Unsupported Bible translation." });
 
     var url =
         $"https://api.scripture.api.bible/v1/bibles/{bibleId}/search" +
@@ -183,6 +193,7 @@ app.MapGet("/api/bible/search", async (
 
 app.MapGet("/api/bible/chapter", async (
     string chapterId,
+    string? translation,
     IHttpClientFactory httpClientFactory,
     IConfiguration configuration) =>
 {
@@ -191,8 +202,10 @@ app.MapGet("/api/bible/chapter", async (
     var client = httpClientFactory.CreateClient();
     client.DefaultRequestHeaders.Add("api-key", apiKey);
 
-    // NIV 2011
-    var bibleId = "78a9f6124f344018-01";
+    var bibleId = GetBibleId(translation ?? "NIV");
+
+    if (bibleId is null)
+        return Results.BadRequest(new { message = "Unsupported Bible translation." });
 
     var url =
         $"https://api.scripture.api.bible/v1/bibles/{bibleId}/chapters/{chapterId}" +
@@ -204,9 +217,80 @@ app.MapGet("/api/bible/chapter", async (
     return Results.Content(content, "application/json");
 });
 
+app.MapPut("/api/auth/translation", async (
+    TranslationRequest request,
+    HttpContext context,
+    IndwellDbContext db) =>
+{
+    if (!int.TryParse(
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier),
+        out var userId))
+        return Results.Unauthorized();
 
+    if (string.IsNullOrWhiteSpace(request.Translation))
+        return Results.BadRequest(new { message = "Invalid translation." });
+
+    var translation = request.Translation.Trim().ToUpperInvariant();
+
+    if (translation is not ("NIV" or "NLT" or "NASB"))
+        return Results.BadRequest(new { message = "Invalid translation." });
+
+    var user = await db.Users.FindAsync(userId);
+
+    if (user is null)
+        return Results.Unauthorized();
+
+    user.PreferredTranslation = translation;
+
+    await db.SaveChangesAsync();
+
+    return Results.Ok(Profile(user));
+}).RequireAuthorization();
+
+app.MapPut("/api/auth/last-read", async (
+    LastReadPassageRequest request,
+    HttpContext context,
+    IndwellDbContext db) =>
+{
+    if (!int.TryParse(
+        context.User.FindFirstValue(ClaimTypes.NameIdentifier),
+        out var userId))
+    {
+        return Results.Unauthorized();
+    }
+
+    if (string.IsNullOrWhiteSpace(request.Book) ||
+        request.Chapter < 1)
+    {
+        return Results.BadRequest(new
+        {
+            message = "Invalid Bible passage."
+        });
+    }
+
+    var user = await db.Users.FindAsync(userId);
+
+    if (user is null)
+        return Results.Unauthorized();
+
+    user.LastReadBook = request.Book.Trim().ToUpperInvariant();
+    user.LastReadChapter = request.Chapter;
+
+    await db.SaveChangesAsync();
+
+    return Results.Ok(Profile(user));
+}).RequireAuthorization();
+
+app.MapReminderEndpoints();
 app.Run();
-static object Profile(User user) => new { user.Id, user.Email, user.PreferredTranslation };
+static object Profile(User user) => new
+{
+    user.Id,
+    user.Email,
+    user.PreferredTranslation,
+    user.LastReadBook,
+    user.LastReadChapter
+};
 
 static Task SignIn(HttpContext context, User user)
 {
@@ -217,4 +301,15 @@ static Task SignIn(HttpContext context, User user)
     }, CookieAuthenticationDefaults.AuthenticationScheme);
     return context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
         new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
+}
+
+static string? GetBibleId(string translation)
+{
+    return translation.ToUpperInvariant() switch
+    {
+        "NIV" => "78a9f6124f344018-01",
+        "NLT" => "d6e14a625393b4da-01",
+        "NASB" => "a761ca71e0b3ddcf-01",
+        _ => null
+    };
 }

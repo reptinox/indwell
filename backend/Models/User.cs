@@ -9,4 +9,8 @@ public class User
     public string PasswordHash { get; set; } = "";
 
     public string PreferredTranslation { get; set; } = "NIV";
+
+    public string? LastReadBook { get; set; }
+
+    public int? LastReadChapter { get; set; }
 }

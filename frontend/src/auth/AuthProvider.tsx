@@ -57,7 +57,19 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
     setError('')
   }
-  return <AuthContext.Provider value={{ user, loading, error, refresh, authenticate, logout }}>
+
+  function updateUser(updatedUser: User) {
+    setUser(updatedUser)
+  }
+  return <AuthContext.Provider value={{
+    user,
+    loading,
+    error,
+    refresh,
+    authenticate,
+    logout,
+    updateUser
+  }}>
     {children}
   </AuthContext.Provider>
 }
