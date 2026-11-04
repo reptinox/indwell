@@ -4,6 +4,7 @@ export interface User {
   id: number
   email: string
   preferredTranslation: string
+  timeZoneId: string | null
   lastReadBook: string | null
   lastReadChapter: number | null
 }

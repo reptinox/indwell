@@ -80,7 +80,8 @@ app.Use(async (context, next) =>
          context.Request.Path.StartsWithSegments("/api/reminder-preferences") ||
          context.Request.Path.StartsWithSegments("/api/quiet-hours") ||
          context.Request.Path.StartsWithSegments("/api/weekly-commitments") ||
-         context.Request.Path.StartsWithSegments("/api/one-time-commitments")) &&
+         context.Request.Path.StartsWithSegments("/api/one-time-commitments") ||
+         context.Request.Path.StartsWithSegments("/api/time-zone")) &&
         context.Request.Method != "GET" &&
         context.Request.Headers["X-Indwell-Request"] != "1")
     {
@@ -288,12 +289,14 @@ app.MapReminderEndpoints();
 app.MapQuietHoursEndpoints();
 app.MapWeeklyCommitmentEndpoints();
 app.MapOneTimeCommitmentEndpoints();
+app.MapTimeZoneEndpoints();
 app.Run();
 static object Profile(User user) => new
 {
     user.Id,
     user.Email,
     user.PreferredTranslation,
+    user.TimeZoneId,
     user.LastReadBook,
     user.LastReadChapter
 };

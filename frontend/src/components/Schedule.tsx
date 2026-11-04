@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react"
 import TimeSelector from "../components/TimeSelector"
+import { initializeTimeZone } from "../services/timeZoneService"
 import {
   getWeeklyCommitments,
   createWeeklyCommitment,
@@ -68,6 +69,7 @@ export default function Schedule({ onBack }: ScheduleProps) {
   const [savingOneTime, setSavingOneTime] = useState(false)
   const [oneTimeError, setOneTimeError] = useState("")
   const [oneTimeMessage, setOneTimeMessage] = useState("")
+  const [timeZoneId, setTimeZoneId] = useState<string | null>(null)
 
   useEffect(() => {
     async function load() {
@@ -97,6 +99,19 @@ export default function Schedule({ onBack }: ScheduleProps) {
     }
 
     void loadOneTime()
+  }, [])
+
+  useEffect(() => {
+    async function loadTimeZone() {
+        try {
+        const savedTimeZone = await initializeTimeZone()
+        setTimeZoneId(savedTimeZone)
+        } catch {
+        setOneTimeError("Unable to configure your time zone.")
+        }
+    }
+
+    void loadTimeZone()
   }, [])
 
   function toggleDay(day: number) {
@@ -256,6 +271,13 @@ export default function Schedule({ onBack }: ScheduleProps) {
 
     if (oneTimeForm.startTime >= oneTimeForm.endTime) {
         setOneTimeError("End time must be after start time.")
+        return
+    }
+
+    if (!timeZoneId) {
+        setOneTimeError(
+            "Please wait while Indwell configures your time zone."
+        )
         return
     }
 

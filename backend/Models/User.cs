@@ -13,4 +13,6 @@ public class User
     public string? LastReadBook { get; set; }
 
     public int? LastReadChapter { get; set; }
+
+    public string? TimeZoneId { get; set; }
 }
