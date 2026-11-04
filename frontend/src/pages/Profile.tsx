@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useAuth } from "../auth/AuthContext"
 import ScriptureReminders from "../components/ScriptureReminders"
 import QuietHours from "../components/QuietHours"
+import Schedule from "../components/Schedule"
 import { savePreferredTranslation, type BibleTranslation } from "../services/translationService"
 
 function Profile() {
@@ -167,21 +168,9 @@ function Profile() {
         )}
 
         {profileView === "schedule" && (
-          <>
-            <h1>Schedule</h1>
-
-            <div className="profile-detail-card">
-              <button
-                className="profile-back"
-                type="button"
-                onClick={() => setProfileView("main")}
-              >
-                ←
-              </button>
-
-              <h2>Your Schedule</h2>
-            </div>
-          </>
+          <Schedule
+            onBack={() => setProfileView("main")}
+          />
         )}
 
         {profileView === "reminders" && (

@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react"
+import TimeSelector from "./TimeSelector"
 import {
   getReminderPreferences,
   saveReminderPreferences,
@@ -11,14 +12,14 @@ type ScriptureRemindersProps = {
   onOpenSchedule: () => void
 }
 
-const timeOptions = Array.from({ length: 96 }, (_, index) => {
-  const hours = Math.floor(index / 4)
-  const minutes = (index % 4) * 15
+const timeOptions = Array.from({ length: 1440 }, (_, index) => {
+  const hours = Math.floor(index / 60)
+  const minutes = index % 60
 
-  const value = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
-  const label = `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${hours >= 12 ? "PM" : "AM"}`
+  const value =
+    `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
 
-  return { value, label }
+  return value
 })
 
 function ScriptureReminders({
@@ -85,13 +86,13 @@ function ScriptureReminders({
     if (!draft) return
 
     const nextTime = timeOptions.find(
-      option => !draft.specificTimes.includes(option.value)
+      time => !draft.specificTimes.includes(time)
     )
 
     if (!nextTime) return
 
     updateDraft({
-      specificTimes: [...draft.specificTimes, nextTime.value]
+      specificTimes: [...draft.specificTimes, nextTime]
     })
   }
 
@@ -233,20 +234,11 @@ function ScriptureReminders({
 
                     {draft.specificTimes.map((time, index) => (
                       <div className="reminder-time" key={index}>
-                        <select
-                          aria-label={`Reminder ${index + 1} time`}
+                        <TimeSelector
                           value={time}
-                          onChange={event =>
-                            updateTime(index, event.target.value)
-                          }
-                        >
-                          {timeOptions.map(option => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </select>
-
+                          disabled={saving}
+                          onChange={(value) => updateTime(index, value)}
+                        />
                         <button
                           type="button"
                           onClick={() => removeTime(index)}

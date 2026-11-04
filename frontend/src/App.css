@@ -1199,7 +1199,7 @@ body {
 }
 
 .bible-passage-heading h1 {
-  margin: 0;
+  margin: 0 0 2rem;
 }
 
 .bible-passage-heading span {
@@ -1906,9 +1906,325 @@ body {
   color: #326c45;
 }
 
+.reminder-time .quiet-hours-time {
+  flex: 1;
+}
+
+.reminder-time .quiet-hours-display {
+  max-width: 320px;
+}
+
+.reminder-time .quiet-hours-time-selectors {
+  max-width: 320px;
+}
+
 @media (max-width: 600px) {
   .reminder-time {
     flex-wrap: wrap;
   }
 }
+
+/* ========================================
+   QUIET HOURS
+   ======================================== */
+
+.quiet-hours-settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  align-items: start;
+}
+
+.quiet-hours-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.quiet-hours-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #173b35;
+}
+
+.quiet-hours-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 1.2rem 0.75rem;
+  border: 1px solid #d9dfd5;
+  border-radius: 0.75rem;
+  background: #f5f1e8;
+  color: #173b35;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.quiet-hours-display:hover,
+.quiet-hours-display.active {
+  background: #e8ede3;
+  border-color: #6f806a;
+}
+
+.quiet-hours-display-value {
+  font-size: 1.4rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiet-hours-edit {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #6f806a;
+}
+
+.quiet-hours-time-selectors {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  width: 100%;
+  padding: 0.5rem 0;
+}
+
+.quiet-hours-time-selectors select {
+  width: auto;
+  min-width: 0;
+  flex: 0 0 auto;
+  padding: 0.65rem 1.8rem 0.65rem 0.65rem;
+  border: 1px solid #d9dfd5;
+  border-radius: 0.5rem;
+  background-color: #f5f1e8;
+  color: #173b35;
+  font: inherit;
+  cursor: pointer;
+}
+
+.quiet-hours-time-selectors select:focus-visible,
+.quiet-hours-display:focus-visible {
+  outline: 2px solid #6f806a;
+  outline-offset: 2px;
+}
+
+.quiet-hours-time-selectors span {
+  color: #173b35;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .quiet-hours-settings {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Schedule */
+
+.schedule-description {
+  color: #6f806a;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.schedule-section {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.schedule-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.schedule-section h3 {
+  color: #173b35;
+  margin: 0 0 1rem;
+}
+
+.schedule-section-heading h3 {
+  margin: 0;
+}
+
+.schedule-add-button {
+  border: 1px solid #6f806a;
+  background: transparent;
+  color: #173b35;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+}
+
+.schedule-add-button:hover {
+  background: #e8ede3;
+}
+
+.schedule-empty {
+  color: #6f806a;
+  font-size: 0.95rem;
+}
+
+.schedule-commitment {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #d7ded2;
+  border-radius: 12px;
+}
+
+.schedule-commitment-info h4 {
+  margin: 0 0 0.4rem;
+  color: #173b35;
+  font-weight: 400;
+}
+
+.schedule-commitment-info p {
+  margin: 0.2rem 0;
+  color: #6f806a;
+  font-size: 0.9rem;
+}
+
+.schedule-commitment-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.schedule-commitment-actions button,
+.schedule-form-actions > button:first-child {
+  border: 1px solid #d7ded2;
+  background: transparent;
+  color: #173b35;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+.schedule-commitment-actions button:hover,
+.schedule-form-actions > button:first-child:hover {
+  background: #e8ede3;
+}
+
+.schedule-form {
+  border: 1px solid #d7ded2;
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.schedule-form h4 {
+  margin: 0 0 1.25rem;
+  color: #173b35;
+}
+
+.schedule-form label,
+.schedule-field-label {
+  display: block;
+  color: #173b35;
+  font-weight: 400;
+  margin-bottom: 0.5rem;
+}
+
+.schedule-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid #d7ded2;
+  border-radius: 8px;
+  background: #f5f1e8;
+  color: #173b35;
+  font: inherit;
+  margin-bottom: 1.5rem;
+}
+
+.schedule-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-bottom: 1.5rem;
+}
+
+.schedule-weekdays button {
+  padding: 0.75rem 0;
+  border: 1px solid #d7ded2;
+  border-radius: 8px;
+  background: transparent;
+  color: #173b35;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.schedule-weekdays button.selected {
+  background: #173b35;
+  border-color: #173b35;
+  color: white;
+}
+
+.schedule-weekdays button:hover:not(.selected) {
+  background: #e8ede3;
+}
+
+.schedule-time-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.schedule-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.schedule-error,
+.schedule-message {
+  background-color: #e8ede3;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.schedule-error {
+  color: #a43c35;
+}
+
+.schedule-message {
+  color: #173b35;
+}
+
+@media (max-width: 600px) {
+  .schedule-commitment {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .schedule-weekdays {
+    gap: 0.2rem;
+  }
+
+  .schedule-weekdays button {
+    font-size: 0.75rem;
+    padding: 0.7rem 0;
+  }
+
+  .schedule-time-row {
+    grid-template-columns: 1fr;
+  }
+}
+
 

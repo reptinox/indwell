@@ -75,9 +75,12 @@ app.UseAuthorization();
 // Cross-origin JavaScript must pass the explicit CORS allowlist above.
 app.Use(async (context, next) =>
 {
-    // Protect authentication and reminder settings from unwanted requests
+    // Protect authentication and preference settings from unwanted requests
     if ((context.Request.Path.StartsWithSegments("/api/auth") ||
-         context.Request.Path.StartsWithSegments("/api/reminder-preferences")) &&
+         context.Request.Path.StartsWithSegments("/api/reminder-preferences") ||
+         context.Request.Path.StartsWithSegments("/api/quiet-hours") ||
+         context.Request.Path.StartsWithSegments("/api/weekly-commitments") ||
+         context.Request.Path.StartsWithSegments("/api/one-time-commitments")) &&
         context.Request.Method != "GET" &&
         context.Request.Headers["X-Indwell-Request"] != "1")
     {
@@ -282,6 +285,9 @@ app.MapPut("/api/auth/last-read", async (
 }).RequireAuthorization();
 
 app.MapReminderEndpoints();
+app.MapQuietHoursEndpoints();
+app.MapWeeklyCommitmentEndpoints();
+app.MapOneTimeCommitmentEndpoints();
 app.Run();
 static object Profile(User user) => new
 {

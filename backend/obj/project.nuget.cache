@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "ZH4k77zyGCU=",
+  "dgSpecHash": "Q/D/OWOLpSU=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Conner\\Desktop\\indwellCopy\\backend\\backend.csproj",
+  "projectFilePath": "C:\\Users\\Conner\\Desktop\\indwell\\backend\\backend.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Conner\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\Conner\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.12\\microsoft.aspnetcore.openapi.10.0.12.nupkg.sha512",
