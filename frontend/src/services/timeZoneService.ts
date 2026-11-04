@@ -37,15 +37,34 @@ export async function saveTimeZone(
   return response.json()
 }
 
-export async function initializeTimeZone(): Promise<string> {
-  // Check whether the user already has a saved time zone.
-  const preferences = await getTimeZone()
+export async function initializeSavedTimeZone(
+  timeZoneId: string
+): Promise<TimeZonePreferences> {
+  const response = await fetch("/api/time-zone/initialize", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Indwell-Request": "1",
+    },
+    body: JSON.stringify({ timeZoneId }),
+  })
 
-  if (preferences.timeZoneId) {
-    return preferences.timeZoneId
+  if (!response.ok) {
+    const data = await response.json().catch(() => null)
+
+    throw new Error(
+      typeof data?.message === "string"
+        ? data.message
+        : "Unable to initialize your time zone."
+    )
   }
 
-  // Detect the browser's current time zone.
+  return response.json()
+}
+
+
+export async function initializeTimeZone(): Promise<string> {
   const detectedTimeZone =
     Intl.DateTimeFormat().resolvedOptions().timeZone
 
@@ -53,8 +72,11 @@ export async function initializeTimeZone(): Promise<string> {
     throw new Error("Unable to detect your time zone.")
   }
 
-  // Save it only if the user doesn't already have one.
-  const saved = await saveTimeZone(detectedTimeZone)
+  const result = await initializeSavedTimeZone(detectedTimeZone)
 
-  return saved.timeZoneId!
+  if (!result.timeZoneId) {
+    throw new Error("Unable to initialize your time zone.")
+  }
+
+  return result.timeZoneId
 }

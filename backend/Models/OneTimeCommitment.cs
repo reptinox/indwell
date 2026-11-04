@@ -17,4 +17,6 @@ public class OneTimeCommitment
     // Times stored in 24-hour HH:mm format.
     public string StartTime { get; set; } = "09:00";
     public string EndTime { get; set; } = "10:00";
+
+    public string TimeZoneId { get; set; } = "UTC";
 }

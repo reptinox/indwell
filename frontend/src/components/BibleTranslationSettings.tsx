@@ -68,6 +68,9 @@ function BibleTranslationSettings({ onBack }: BibleTranslationSettingsProps) {
           <option value="NASB">NASB — New American Standard Bible</option>
         </select>
 
+        {error && <p className="profile-feedback" role="alert">{error}</p>}
+        {message && <p className="profile-feedback">{message}</p>}
+
         <button
           className="preferred-save"
           type="button"
@@ -81,8 +84,6 @@ function BibleTranslationSettings({ onBack }: BibleTranslationSettingsProps) {
           {saving ? "Saving..." : "Save"}
         </button>
 
-        {error && <p role="alert">{error}</p>}
-        {message && <p>{message}</p>}
       </div>
     </>
   )

@@ -15,11 +15,15 @@ type QuietHoursProps = {
 function QuietHours({ onBack }: QuietHoursProps) {
   const [preferences, setPreferences] =
     useState<QuietHoursPreferences>(defaultQuietHours)
-
+  const [savedPreferences, setSavedPreferences] =
+    useState<QuietHoursPreferences>(defaultQuietHours)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState(false)
+  const hasChanges =
+    preferences.startTime !== savedPreferences.startTime ||
+    preferences.endTime !== savedPreferences.endTime
 
   useEffect(() => {
     let active = true
@@ -30,6 +34,7 @@ function QuietHours({ onBack }: QuietHoursProps) {
 
         if (active) {
           setPreferences(saved)
+          setSavedPreferences(saved)
         }
       } catch {
         if (active) {
@@ -74,6 +79,7 @@ function QuietHours({ onBack }: QuietHoursProps) {
     try {
       const saved = await saveQuietHours(preferences)
       setPreferences(saved)
+      setSavedPreferences(saved)
       setSuccess(true)
     } catch {
       setError("Unable to save your quiet hours.")
@@ -123,20 +129,25 @@ function QuietHours({ onBack }: QuietHoursProps) {
               />
             </div>
 
+            {error && <p className="profile-feedback quiet-hours-feedback" role="alert">{error}</p>}
+            {success && <p className="profile-feedback quiet-hours-feedback" role="status">Quiet hours saved!</p>}
+
             <button
               type="button"
               className="reminder-save"
               onClick={handleSave}
-              disabled={saving || preferences.startTime === preferences.endTime}
+              disabled={
+                saving ||
+                !hasChanges ||
+                preferences.startTime === preferences.endTime
+              }
             >
               {saving ? "Saving..." : "Save Quiet Hours"}
             </button>
 
-            {success && <p role="status">Quiet hours saved!</p>}
           </>
         )}
 
-        {error && <p role="alert">{error}</p>}
       </div>
     </>
   )

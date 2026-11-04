@@ -28,6 +28,70 @@ public static class TimeZoneEndpoints
 
             return Results.Ok(new { timeZoneId });
         });
+        
+        // Initialize the user's time zone only if one is not saved.
+        group.MapPost("/initialize", async (
+            TimeZoneRequest request,
+            ClaimsPrincipal user,
+            IndwellDbContext db) =>
+        {
+            var userId = GetUserId(user);
+            if (userId is null)
+                return Results.Unauthorized();
+
+            if (string.IsNullOrWhiteSpace(request.TimeZoneId))
+                return Results.BadRequest(new
+                {
+                    message = "Please provide a time zone."
+                });
+
+            try
+            {
+                TimeZoneInfo.FindSystemTimeZoneById(request.TimeZoneId);
+            }
+            catch (TimeZoneNotFoundException)
+            {
+                return Results.BadRequest(new
+                {
+                    message = "Invalid time zone."
+                });
+            }
+            catch (InvalidTimeZoneException)
+            {
+                return Results.BadRequest(new
+                {
+                    message = "Invalid time zone."
+                });
+            }
+
+            // Atomic conditional update:
+            // only initialize if the saved value is still null.
+            await db.Users
+                .Where(u =>
+                    u.Id == userId.Value &&
+                    u.TimeZoneId == null)
+                .ExecuteUpdateAsync(setters =>
+                    setters.SetProperty(
+                        u => u.TimeZoneId,
+                        request.TimeZoneId
+                    ));
+
+            // Read the actual saved value, including when
+            // another request initialized it first.
+            var account = await db.Users
+                .AsNoTracking()
+                .Where(u => u.Id == userId.Value)
+                .Select(u => new { u.TimeZoneId })
+                .FirstOrDefaultAsync();
+
+            if (account is null)
+                return Results.Unauthorized();
+
+            return Results.Ok(new
+            {
+                timeZoneId = account.TimeZoneId
+            });
+        });
 
         // Save the signed-in user's time zone.
         group.MapPut("", async (

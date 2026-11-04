@@ -123,6 +123,9 @@ function TimeZoneSettings({ onBack }: TimeZoneSettingsProps) {
           ))}
         </select>
 
+        {error && <p className="profile-feedback" role="alert">{error}</p>}
+        {message && <p className="profile-feedback">{message}</p>}
+
         <button
           className="preferred-save"
           type="button"
@@ -137,8 +140,6 @@ function TimeZoneSettings({ onBack }: TimeZoneSettingsProps) {
           {saving ? "Saving..." : "Save"}
         </button>
 
-        {error && <p role="alert">{error}</p>}
-        {message && <p>{message}</p>}
       </div>
     </>
   )

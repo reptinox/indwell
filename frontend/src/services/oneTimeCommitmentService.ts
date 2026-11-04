@@ -1,13 +1,16 @@
-
 export type OneTimeCommitment = {
   id: number
   name: string
   date: string
   startTime: string
   endTime: string
+  timeZoneId: string
 }
 
-export type OneTimeCommitmentRequest = Omit<OneTimeCommitment, "id">
+export type OneTimeCommitmentRequest = Omit<
+  OneTimeCommitment,
+  "id" | "timeZoneId"
+>
 
 const endpoint = "/api/one-time-commitments"
 
@@ -37,7 +40,13 @@ export async function createOneTimeCommitment(
   })
 
   if (!response.ok) {
-    throw new Error("Unable to create one-time commitment.")
+    const data = await response.json().catch(() => null)
+
+    throw new Error(
+        typeof data?.message === "string"
+        ? data.message
+        : "Unable to save commitment. Please try again."
+    )
   }
 
   return response.json()
@@ -58,7 +67,13 @@ export async function updateOneTimeCommitment(
   })
 
   if (!response.ok) {
-    throw new Error("Unable to update one-time commitment.")
+    const data = await response.json().catch(() => null)
+
+    throw new Error(
+        typeof data?.message === "string"
+        ? data.message
+        : "Unable to save commitment. Please try again."
+    )
   }
 
   return response.json()

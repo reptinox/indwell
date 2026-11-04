@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from "react"
 import TimeSelector from "../components/TimeSelector"
-import { initializeTimeZone } from "../services/timeZoneService"
 import {
   getWeeklyCommitments,
   createWeeklyCommitment,
@@ -69,7 +68,6 @@ export default function Schedule({ onBack }: ScheduleProps) {
   const [savingOneTime, setSavingOneTime] = useState(false)
   const [oneTimeError, setOneTimeError] = useState("")
   const [oneTimeMessage, setOneTimeMessage] = useState("")
-  const [timeZoneId, setTimeZoneId] = useState<string | null>(null)
 
   useEffect(() => {
     async function load() {
@@ -85,33 +83,46 @@ export default function Schedule({ onBack }: ScheduleProps) {
 
     void load()
   }, [])
-
+  
   useEffect(() => {
-    async function loadOneTime() {
+    let active = true
+    let refreshing = false
+
+    async function loadOneTime(initialLoad = false) {
+        if (refreshing) return
+
+        refreshing = true
+
         try {
         const saved = await getOneTimeCommitments()
-        setOneTimeCommitments(saved)
+
+        if (active) {
+            setOneTimeCommitments(saved)
+            if (initialLoad) setOneTimeError("")
+        }
         } catch {
-        setOneTimeError("Unable to load your one-time commitments.")
+        if (active && initialLoad) {
+            setOneTimeError("Unable to load your one-time commitments.")
+        }
         } finally {
-        setLoadingOneTime(false)
+        refreshing = false
+
+        if (active && initialLoad) {
+            setLoadingOneTime(false)
+        }
         }
     }
 
-    void loadOneTime()
-  }, [])
+    void loadOneTime(true)
 
-  useEffect(() => {
-    async function loadTimeZone() {
-        try {
-        const savedTimeZone = await initializeTimeZone()
-        setTimeZoneId(savedTimeZone)
-        } catch {
-        setOneTimeError("Unable to configure your time zone.")
-        }
+    const interval = window.setInterval(() => {
+        void loadOneTime()
+    }, 30_000)
+
+    return () => {
+        active = false
+        window.clearInterval(interval)
     }
-
-    void loadTimeZone()
   }, [])
 
   function toggleDay(day: number) {
@@ -274,13 +285,6 @@ export default function Schedule({ onBack }: ScheduleProps) {
         return
     }
 
-    if (!timeZoneId) {
-        setOneTimeError(
-            "Please wait while Indwell configures your time zone."
-        )
-        return
-    }
-
     setSavingOneTime(true)
     setOneTimeError("")
     setOneTimeMessage("")
@@ -313,8 +317,12 @@ export default function Schedule({ onBack }: ScheduleProps) {
 
         setShowOneTimeForm(false)
         setEditingOneTimeId(null)
-    } catch {
-        setOneTimeError("Unable to save commitment. Please try again.")
+    } catch (error) {
+        setOneTimeError(
+            error instanceof Error
+                ? error.message
+                : "Unable to save commitment. Please try again."
+        )
     } finally {
         setSavingOneTime(false)
     }

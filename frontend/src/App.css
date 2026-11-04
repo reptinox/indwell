@@ -409,13 +409,6 @@ body {
    SCRIPTURE SECTION
    ======================================== */
 
-/*
-   We'll build the actual Colossians 3:16 card next.
-
-   This section intentionally creates breathing room
-   between the four navigation cards and the verse.
-*/
-
 .scripture-section {
   width: 100%;
 
@@ -1834,7 +1827,7 @@ body {
   padding: 0.7rem;
   border: 1px solid #d9dfd5;
   border-radius: 0.5rem;
-  background: #f5f1e8;
+  background-color: #f5f1e8;
   color: #173b35;
   font: inherit;
 }
@@ -1885,6 +1878,15 @@ body {
 }
 
 /* Save */
+
+.profile-detail-card p.profile-feedback {
+  margin-top: 1rem;
+}
+
+.profile-detail-card .quiet-hours-feedback {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
 
 .reminder-save {
   width: 100%;

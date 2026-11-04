@@ -15,7 +15,8 @@ public static class OneTimeCommitmentEndpoints
         var group = app.MapGroup("/api/one-time-commitments")
             .RequireAuthorization();
 
-        // Get all one-time commitments for the current user.
+        
+        // Get all active one-time commitments for the current user.
         group.MapGet("", async (
             ClaimsPrincipal user,
             IndwellDbContext db) =>
@@ -24,14 +25,33 @@ public static class OneTimeCommitmentEndpoints
             if (userId is null) return Results.Unauthorized();
 
             var commitments = await db.OneTimeCommitments
-                .AsNoTracking()
                 .Where(c => c.UserId == userId.Value)
                 .OrderBy(c => c.Date)
                 .ThenBy(c => c.StartTime)
                 .ToListAsync();
 
-            return Results.Ok(commitments.Select(ToResponse));
+            var now = DateTimeOffset.UtcNow;
+
+            var expired = commitments
+                .Where(c => GetEndTimeUtc(
+                    c.Date,
+                    c.EndTime,
+                    c.TimeZoneId) <= now)
+                .ToList();
+
+            if (expired.Count > 0)
+            {
+                db.OneTimeCommitments.RemoveRange(expired);
+                await db.SaveChangesAsync();
+            }
+
+            var active = commitments
+                .Except(expired)
+                .ToList();
+
+            return Results.Ok(active.Select(ToResponse));
         });
+
 
         // Create a commitment.
         group.MapPost("", async (
@@ -46,8 +66,40 @@ public static class OneTimeCommitmentEndpoints
                 return Results.BadRequest(
                     new { message = "Invalid one-time commitment." });
 
-            if (!await db.Users.AnyAsync(u => u.Id == userId.Value))
+            var currentUser = await db.Users
+                .FirstOrDefaultAsync(u => u.Id == userId.Value);
+
+            if (currentUser is null)
                 return Results.Unauthorized();
+
+            if (string.IsNullOrWhiteSpace(currentUser.TimeZoneId))
+                return Results.BadRequest(new
+                {
+                    message = "Please set your time zone before creating a commitment."
+                });
+            
+            if (HasInvalidTime(
+                request.Date,
+                request.StartTime,
+                request.EndTime,
+                currentUser.TimeZoneId))
+            {
+                return Results.BadRequest(new
+                {
+                    message = "This time does not exist because of daylight saving time."
+                });
+            }
+
+            if (IsPastEndTime(
+                request.Date,
+                request.EndTime,
+                currentUser.TimeZoneId))
+            {
+                return Results.BadRequest(new
+                {
+                    message = "A commitment cannot end in the past."
+                });
+            }
 
             var commitment = new OneTimeCommitment
             {
@@ -55,7 +107,8 @@ public static class OneTimeCommitmentEndpoints
                 Name = request.Name.Trim(),
                 Date = request.Date,
                 StartTime = request.StartTime,
-                EndTime = request.EndTime
+                EndTime = request.EndTime,
+                TimeZoneId = currentUser.TimeZoneId
             };
 
             db.OneTimeCommitments.Add(commitment);
@@ -85,6 +138,29 @@ public static class OneTimeCommitmentEndpoints
                     c.Id == id && c.UserId == userId.Value);
 
             if (commitment is null) return Results.NotFound();
+
+            if (HasInvalidTime(
+                request.Date,
+                request.StartTime,
+                request.EndTime,
+                commitment.TimeZoneId))
+            {
+                return Results.BadRequest(new
+                {
+                    message = "This time does not exist because of daylight saving time."
+                });
+            }
+
+            if (IsPastEndTime(
+                request.Date,
+                request.EndTime,
+                commitment.TimeZoneId))
+            {
+                return Results.BadRequest(new
+                {
+                    message = "A commitment cannot end in the past."
+                });
+            }
 
             commitment.Name = request.Name.Trim();
             commitment.Date = request.Date;
@@ -147,6 +223,79 @@ public static class OneTimeCommitmentEndpoints
 
         return true;
     }
+    
+    private static DateTimeOffset GetEndTimeUtc(
+        DateOnly date,
+        string endTime,
+        string timeZoneId)
+    {
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+
+        var localEnd = date.ToDateTime(
+            TimeOnly.ParseExact(endTime, "HH:mm"),
+            DateTimeKind.Unspecified
+        );
+
+        // During spring daylight saving time, some local times don't exist.
+        if (timeZone.IsInvalidTime(localEnd))
+            throw new ArgumentException(
+                "This time does not exist because of daylight saving time.");
+
+        // During fall daylight saving time, some local times occur twice.
+        // Choose the later occurrence so the commitment doesn't end early.
+        if (timeZone.IsAmbiguousTime(localEnd))
+        {
+            var offsets = timeZone.GetAmbiguousTimeOffsets(localEnd);
+            var laterOffset = offsets.Min();
+
+            return new DateTimeOffset(localEnd, laterOffset)
+                .ToUniversalTime();
+        }
+
+        var utcEnd = TimeZoneInfo.ConvertTimeToUtc(localEnd, timeZone);
+
+        return new DateTimeOffset(utcEnd);
+    }
+
+    private static bool HasInvalidTime(
+        DateOnly date,
+        string startTime,
+        string endTime,
+        string timeZoneId)
+    {
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+
+        var start = date.ToDateTime(
+            TimeOnly.ParseExact(startTime, "HH:mm"),
+            DateTimeKind.Unspecified
+        );
+
+        var end = date.ToDateTime(
+            TimeOnly.ParseExact(endTime, "HH:mm"),
+            DateTimeKind.Unspecified
+        );
+
+        return timeZone.IsInvalidTime(start) ||
+            timeZone.IsInvalidTime(end);
+    }
+
+    private static bool IsPastEndTime(
+        DateOnly date,
+        string endTime,
+        string timeZoneId)
+    {
+        return GetEndTimeUtc(date, endTime, timeZoneId)
+            <= DateTimeOffset.UtcNow;
+    }
+
+    private static bool IsExpired(OneTimeCommitment commitment)
+    {
+        return GetEndTimeUtc(
+            commitment.Date,
+            commitment.EndTime,
+            commitment.TimeZoneId
+        ) <= DateTimeOffset.UtcNow;
+    }
 
     private static OneTimeCommitmentResponse ToResponse(
         OneTimeCommitment commitment)
@@ -156,7 +305,8 @@ public static class OneTimeCommitmentEndpoints
             commitment.Name,
             commitment.Date,
             commitment.StartTime,
-            commitment.EndTime
+            commitment.EndTime,
+            commitment.TimeZoneId
         );
     }
 }
@@ -173,5 +323,6 @@ public record OneTimeCommitmentResponse(
     string Name,
     DateOnly Date,
     string StartTime,
-    string EndTime
+    string EndTime,
+    string TimeZoneId
 );
