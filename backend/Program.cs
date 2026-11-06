@@ -81,7 +81,9 @@ app.Use(async (context, next) =>
          context.Request.Path.StartsWithSegments("/api/quiet-hours") ||
          context.Request.Path.StartsWithSegments("/api/weekly-commitments") ||
          context.Request.Path.StartsWithSegments("/api/one-time-commitments") ||
-         context.Request.Path.StartsWithSegments("/api/time-zone")) &&
+         context.Request.Path.StartsWithSegments("/api/time-zone") ||
+         context.Request.Path.StartsWithSegments("/api/verse-folders") ||
+         context.Request.Path.StartsWithSegments("/api/saved-passages")) &&
         context.Request.Method != "GET" &&
         context.Request.Headers["X-Indwell-Request"] != "1")
     {
@@ -290,6 +292,8 @@ app.MapQuietHoursEndpoints();
 app.MapWeeklyCommitmentEndpoints();
 app.MapOneTimeCommitmentEndpoints();
 app.MapTimeZoneEndpoints();
+app.MapVerseFolderEndpoints();
+app.MapSavedPassageEndpoints();
 app.Run();
 static object Profile(User user) => new
 {

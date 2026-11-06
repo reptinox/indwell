@@ -156,6 +156,65 @@ namespace backend.Migrations
                     b.ToTable("WeeklyCommitments");
                 });
 
+            modelBuilder.Entity("backend.Models.SavedPassage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Book")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("EndChapter")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EndVerse")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StartChapter")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StartVerse")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Translation")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "Book", "StartChapter", "StartVerse", "EndChapter", "EndVerse", "Translation")
+                        .IsUnique();
+
+                    b.ToTable("SavedPassages");
+                });
+
+            modelBuilder.Entity("backend.Models.SavedPassageFolder", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SavedPassageId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VerseFolderId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId", "SavedPassageId", "VerseFolderId");
+
+                    b.HasIndex("UserId", "VerseFolderId");
+
+                    b.ToTable("SavedPassageFolders");
+                });
+
             modelBuilder.Entity("backend.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -193,6 +252,34 @@ namespace backend.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("backend.Models.VerseFolder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("VerseFolders");
+                });
+
             modelBuilder.Entity("Indwell.Models.OneTimeCommitment", b =>
                 {
                     b.HasOne("backend.Models.User", null)
@@ -221,6 +308,41 @@ namespace backend.Migrations
                 });
 
             modelBuilder.Entity("Indwell.Models.WeeklyCommitment", b =>
+                {
+                    b.HasOne("backend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.SavedPassage", b =>
+                {
+                    b.HasOne("backend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.SavedPassageFolder", b =>
+                {
+                    b.HasOne("backend.Models.SavedPassage", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "SavedPassageId")
+                        .HasPrincipalKey("UserId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.VerseFolder", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "VerseFolderId")
+                        .HasPrincipalKey("UserId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("backend.Models.VerseFolder", b =>
                 {
                     b.HasOne("backend.Models.User", null)
                         .WithMany()

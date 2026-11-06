@@ -12,6 +12,9 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
     public DbSet<QuietHoursPreferences> QuietHoursPreferences => Set<QuietHoursPreferences>();
     public DbSet<WeeklyCommitment> WeeklyCommitments => Set<WeeklyCommitment>();
     public DbSet<OneTimeCommitment> OneTimeCommitments => Set<OneTimeCommitment>();
+    public DbSet<SavedPassage> SavedPassages => Set<SavedPassage>();
+    public DbSet<VerseFolder> VerseFolders => Set<VerseFolder>();
+    public DbSet<SavedPassageFolder> SavedPassageFolders => Set<SavedPassageFolder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +66,98 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
                 .WithMany()
                 .HasForeignKey(c => c.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SavedPassage>(entity =>
+        {
+            entity.HasKey(p => p.Id);
+
+            // Prevent saving the same passage twice in the same translation
+            entity.HasIndex(p => new
+            {
+                p.UserId,
+                p.Book,
+                p.StartChapter,
+                p.StartVerse,
+                p.EndChapter,
+                p.EndVerse,
+                p.Translation
+            }).IsUnique();
+
+            // Allows composite foreign keys to reference (UserId, Id)
+            entity.HasAlternateKey(p => new { p.UserId, p.Id });
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(p => p.Book).HasMaxLength(100);
+            entity.Property(p => p.Translation).HasMaxLength(20);
+        });
+
+        modelBuilder.Entity<VerseFolder>(entity =>
+        {
+            entity.HasKey(f => f.Id);
+
+            // Allows composite foreign keys to reference (UserId, Id)
+            entity.HasAlternateKey(f => new { f.UserId, f.Id });
+
+            entity.HasIndex(f => f.UserId);
+
+            entity.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(f => f.Name).HasMaxLength(100);
+            entity.Property(f => f.Color).HasMaxLength(7);
+        });
+
+        modelBuilder.Entity<SavedPassageFolder>(entity =>
+        {
+            entity.HasKey(pf => new
+            {
+                pf.UserId,
+                pf.SavedPassageId,
+                pf.VerseFolderId
+            });
+
+            // Passage must belong to the same user
+            entity.HasOne<SavedPassage>()
+                .WithMany()
+                .HasForeignKey(pf => new
+                {
+                    pf.UserId,
+                    pf.SavedPassageId
+                })
+                .HasPrincipalKey(p => new
+                {
+                    p.UserId,
+                    p.Id
+                })
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Folder must belong to the same user
+            entity.HasOne<VerseFolder>()
+                .WithMany()
+                .HasForeignKey(pf => new
+                {
+                    pf.UserId,
+                    pf.VerseFolderId
+                })
+                .HasPrincipalKey(f => new
+                {
+                    f.UserId,
+                    f.Id
+                })
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasIndex(pf => new
+            {
+                pf.UserId,
+                pf.VerseFolderId
+            });
         });
     }
 }
