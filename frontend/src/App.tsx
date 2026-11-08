@@ -12,6 +12,8 @@ import SignUp from './pages/SignUp'
 import Memorize from './pages/Memorize'
 import MyVerses from './pages/MyVerses'
 import Memory from './pages/Memory'
+import AllVerses from './pages/AllVerses'
+import FolderVerses from './pages/FolderVerses'
 import RequireAuth from './auth/RequireAuth'
 
 function App() {
@@ -29,6 +31,8 @@ function App() {
           <Route path="/memorize" element={<Memorize />} />
           <Route path="/my-verses" element={<MyVerses />} />
           <Route path="/memory" element={<Memory />} />
+          <Route path="/my-verses/all" element={<AllVerses />} />
+          <Route path="/my-verses/folders/:id" element={<FolderVerses />} />
         </Route>
 
         <Route path="/login" element={<Login />} />

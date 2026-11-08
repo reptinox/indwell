@@ -2,6 +2,7 @@ import TopicCard from '../components/TopicCard'
 import { useState } from 'react'
 import { bibleBooks } from "../data/BibleBooks"
 import { useAuth } from '../auth/AuthContext'
+import SavePassageDialog from '../components/SavePassageDialog'
 
 interface SearchResult {
   id: string
@@ -19,7 +20,7 @@ function FindVerses() {
   const { user } = useAuth()
   const preferredTranslation = user?.preferredTranslation ?? "NIV"
   const [resultsTranslation, setResultsTranslation] = useState(preferredTranslation)
-  
+  const [verseToSave, setVerseToSave] = useState<SearchResult | null>(null)
 
   
   
@@ -139,7 +140,8 @@ function FindVerses() {
                 <button
                   className="search-result-add"
                   type="button"
-                  aria-label={`Add ${verse.reference}`}
+                  aria-label={`Save ${verse.reference}`}
+                  onClick={() => setVerseToSave(verse)}
                 >
                   +
                 </button>
@@ -215,6 +217,15 @@ function FindVerses() {
             />
             </section>
           </section>
+      )}
+
+      {verseToSave && (
+        <SavePassageDialog
+          verseId={verseToSave.id}
+          reference={formatReference(verseToSave)}
+          translation={resultsTranslation}
+          onClose={() => setVerseToSave(null)}
+        />
       )}
 
     </main>

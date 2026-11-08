@@ -215,6 +215,51 @@ namespace backend.Migrations
                     b.ToTable("SavedPassageFolders");
                 });
 
+            modelBuilder.Entity("backend.Models.ScriptureCache", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Book")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("EndChapter")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("EndVerse")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("FetchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("StartChapter")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StartVerse")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Translation")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Book", "StartChapter", "StartVerse", "EndChapter", "EndVerse", "Translation")
+                        .IsUnique();
+
+                    b.ToTable("ScriptureCaches");
+                });
+
             modelBuilder.Entity("backend.Models.User", b =>
                 {
                     b.Property<int>("Id")

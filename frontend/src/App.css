@@ -2395,28 +2395,102 @@ body {
   gap: 1.25rem;
 }
 
+
+/* Folder card and options menu */
+
+.verse-folder-wrapper {
+  position: relative;
+  border-radius: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.verse-folder-wrapper:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(23, 59, 53, 0.12);
+}
+
 .verse-folder-card {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.9rem;
+  width: 100%;
   min-height: 165px;
   padding: 1.25rem;
   border: none;
   border-radius: 16px;
+  background: transparent;
   color: #F5F1E8;
   font: inherit;
   font-weight: 600;
   font-size: 1.05rem;
   cursor: pointer;
   overflow-wrap: anywhere;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.verse-folder-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px rgba(23, 59, 53, 0.12);
+.verse-folder-menu-container {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.verse-folder-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #F5F1E8;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.verse-folder-menu-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.verse-folder-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 155px;
+  padding: 0.35rem;
+  background: #F5F1E8;
+  border: 1px solid #d8d6cd;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(23, 59, 53, 0.15);
+}
+
+.verse-folder-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #173B35;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.verse-folder-menu button:hover {
+  background: rgba(111, 128, 106, 0.10);
+}
+
+.verse-folder-menu .verse-folder-delete-option {
+  color: #a94442;
+}
+
+.verse-folder-menu .verse-folder-delete-option:hover {
+  background: #f3dada;
 }
 
 @media (max-width: 650px) {
@@ -2691,5 +2765,339 @@ body {
   .memorize-card-arrow {
     transition: none;
   }
+}
+
+
+
+/* =========================
+   SAVE PASSAGE DIALOG
+   ========================= */
+
+.save-passage-modal {
+  max-width: 460px;
+}
+
+.save-passage-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  background: #F5F1E8;
+  border: 1px solid #d8d6cd;
+  border-radius: 10px;
+}
+
+.save-passage-reference strong {
+  color: #173B35;
+  font-size: 1.05rem;
+}
+
+.save-passage-reference > span {
+  color: #6F806A;
+  font-size: 0.85rem;
+}
+
+.save-passage-modal h3 {
+  margin: 1.5rem 0 0.35rem;
+  color: #173B35;
+  font-size: 1rem;
+}
+
+.save-passage-hint {
+  margin: 0 0 1rem;
+  color: #6F806A;
+  font-size: 0.85rem;
+}
+
+.save-passage-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.save-passage-folder {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #F5F1E8;
+  border: 1px solid #d8d6cd;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.save-passage-folder:hover {
+  background: #E9E6DC;
+}
+
+.save-passage-folder-color {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.save-passage-folder-name {
+  flex: 1;
+  color: #173B35;
+  font-size: 0.95rem;
+}
+
+.save-passage-folder input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #173B35;
+  cursor: pointer;
+}
+
+.save-passage-empty {
+  padding: 1rem;
+  text-align: center;
+  color: #6F806A;
+  font-size: 0.9rem;
+}
+
+
+
+/* =========================
+   SAVED PASSAGE LIST
+   ========================= */
+
+.saved-verses-back {
+  display: flex;
+  align-items: center;
+
+  padding: 0;
+  margin: 0 0 1rem;
+
+  background: none;
+  border: none;
+
+  color: #6F806A;
+  font-family: inherit;
+  font-size: 0.9rem;
+
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.saved-verses-back:hover {
+  color: #173B35;
+}
+
+.saved-passage-list {
+  margin-top: 2rem;
+}
+
+.saved-passage-search {
+  display: flex;
+  width: 100%;
+  max-width: 27rem;
+  margin: 0 auto 1.5rem;
+
+  background-color: #f5f1e8;
+  border-radius: 1rem;
+
+  box-shadow: 0 0.4rem 1.2rem rgba(23, 59, 53, 0.12);
+  transition: box-shadow 0.3s ease;
+}
+
+.saved-passage-search:focus-within {
+  box-shadow: 0 0.5rem 1.4rem rgba(23, 59, 53, 0.2);
+}
+
+.saved-passage-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: #173B35;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.saved-passage-search input::placeholder {
+  color: #6F806A;
+}
+
+.saved-passage-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+
+  width: 16px;
+  height: 16px;
+
+  cursor: pointer;
+
+  background-color: #6F806A;
+
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 6 6 18M6 6l12 12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.saved-passage-search input::-webkit-search-cancel-button:hover {
+  background-color: #173B35;
+}
+
+.saved-passage-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.saved-passage-card {
+  padding: 1.5rem;
+  background: #F5F1E8;
+  border: 1px solid #d8d6cd;
+  border-radius: 14px;
+  position: relative;
+  z-index: 0;
+  text-align: left;
+  cursor: pointer;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.saved-passage-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.6rem 1.5rem rgba(23, 59, 53, 0.13);
+  border-color: #6F806A;
+  z-index: 11;
+}
+
+.saved-passage-card:has(.saved-passage-menu) {
+  z-index: 10;
+}
+
+.saved-passage-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.saved-passage-card-heading h2 {
+  margin: 0;
+  color: #173B35;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.saved-passage-translation {
+  color: #6F806A;
+  font-size: 0.8rem;
+}
+
+.saved-passage-preview {
+  margin: 0;
+  color: #43534C;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  text-align: left;
+}
+
+.saved-passage-empty {
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.saved-passage-empty h2 {
+  margin-bottom: 0.5rem;
+  color: #173B35;
+  font-size: 1.2rem;
+}
+
+.saved-passage-empty p {
+  color: #6F806A;
+}
+
+
+/* =========================
+   SAVED PASSAGE ACTIONS
+   ========================= */
+
+.saved-passage-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.saved-passage-menu-wrapper {
+  position: relative;
+}
+
+.saved-passage-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #173B35;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.saved-passage-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 10;
+  width: 200px;
+  padding: 0.4rem;
+  background: #F5F1E8;
+  border: 1px solid #d8d6cd;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(23, 59, 53, 0.12);
+}
+
+.saved-passage-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #173B35;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.saved-passage-menu button:hover {
+  background: rgba(111, 128, 106, 0.15);
+}
+
+.saved-passage-card .saved-passage-menu-button:hover {
+  background-color: rgba(111, 128, 106, 0.15);
+}
+
+.saved-passage-menu .saved-passage-delete-option {
+  color: #a94442;
+}
+
+.saved-passage-menu .saved-passage-delete-option:hover {
+  background: #f3dada;
 }
 

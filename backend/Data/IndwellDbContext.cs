@@ -15,6 +15,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
     public DbSet<SavedPassage> SavedPassages => Set<SavedPassage>();
     public DbSet<VerseFolder> VerseFolders => Set<VerseFolder>();
     public DbSet<SavedPassageFolder> SavedPassageFolders => Set<SavedPassageFolder>();
+    public DbSet<ScriptureCache> ScriptureCaches => Set<ScriptureCache>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -159,5 +160,35 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
                 pf.VerseFolderId
             });
         });
+
+        
+        modelBuilder.Entity<ScriptureCache>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+
+            // One cached copy per passage and translation
+            entity.HasIndex(c => new
+            {
+                c.Book,
+                c.StartChapter,
+                c.StartVerse,
+                c.EndChapter,
+                c.EndVerse,
+                c.Translation
+            }).IsUnique();
+
+            entity.Property(c => c.Book)
+                .HasMaxLength(100);
+
+            entity.Property(c => c.Translation)
+                .HasMaxLength(20);
+
+            entity.Property(c => c.Text)
+                .IsRequired();
+
+            entity.Property(c => c.FetchedAt)
+                .IsRequired();
+        });
+
     }
 }

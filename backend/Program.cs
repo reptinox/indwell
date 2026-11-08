@@ -2,6 +2,7 @@ using System.Net.Mail;
 using Npgsql;
 using backend.Data;
 using backend.Endpoints;
+using backend.Services;
 using Microsoft.EntityFrameworkCore;
 using backend.Models;
 using Microsoft.AspNetCore.Identity;
@@ -15,6 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<PasswordHasher<User>>();
+builder.Services.AddScoped<ScriptureCacheService>();
 
 builder.Services.AddDbContext<IndwellDbContext>(options =>
     options.UseNpgsql(

@@ -3,7 +3,7 @@ using System.Security.Claims;
 using backend.Data;
 using backend.Models;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
+using backend.Services;
 
 namespace backend.Endpoints;
 
@@ -17,7 +17,8 @@ public static class SavedPassageEndpoints
         // Get all saved passages for the signed-in user.
         group.MapGet("", async (
             ClaimsPrincipal user,
-            IndwellDbContext db) =>
+            IndwellDbContext db,
+            ScriptureCacheService scriptureCache) =>
         {
             var userId = GetUserId(user);
             if (userId is null) return Results.Unauthorized();
@@ -45,7 +46,34 @@ public static class SavedPassageEndpoints
                 ))
                 .ToListAsync();
 
-            return Results.Ok(passages);
+            var results = new List<object>();
+
+            foreach (var passage in passages)
+            {
+                var text = await scriptureCache.GetPassageTextAsync(
+                    passage.Book,
+                    passage.StartChapter,
+                    passage.StartVerse,
+                    passage.EndChapter,
+                    passage.EndVerse,
+                    passage.Translation
+                );
+
+                results.Add(new
+                {
+                    passage.Id,
+                    passage.Book,
+                    passage.StartChapter,
+                    passage.StartVerse,
+                    passage.EndChapter,
+                    passage.EndVerse,
+                    passage.Translation,
+                    passage.FolderIds,
+                    Text = text
+                });
+            }
+
+            return Results.Ok(results);
         });
 
         // Save a passage or add folders to an existing passage.

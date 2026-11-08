@@ -12,6 +12,10 @@ export default function MyVerses() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showFolderForm, setShowFolderForm] = useState(false)
+  const [editingFolder, setEditingFolder] = useState<VerseFolder | null>(null)
+  const [deletingFolder, setDeletingFolder] = useState<VerseFolder | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
     async function loadFolders() {
@@ -50,6 +54,39 @@ export default function MyVerses() {
     })
 
     setShowFolderForm(false)
+  }
+
+  async function handleDeleteFolder() {
+    if (!deletingFolder || deleting) return
+
+    setDeleting(true)
+    setDeleteError('')
+
+    try {
+      const response = await fetch(
+        `/api/verse-folders/${deletingFolder.id}`,
+        {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: {
+            'X-Indwell-Request': '1',
+          },
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Unable to delete folder.')
+      }
+
+      setFolders(current =>
+        current.filter(folder => folder.id !== deletingFolder.id)
+      )
+      setDeletingFolder(null)
+    } catch {
+      setDeleteError('Unable to delete this folder. Please try again.')
+    } finally {
+      setDeleting(false)
+    }
   }
 
   return (
@@ -105,17 +142,70 @@ export default function MyVerses() {
                 name={folder.name}
                 color={folder.color}
                 onClick={() => navigate(`/my-verses/folders/${folder.id}`)}
+                onEdit={() => setEditingFolder(folder)}
+                onDelete={() => {
+                  setDeleteError('')
+                  setDeletingFolder(folder)
+                }}
               />
             ))}
           </div>
         )}
       </div>
 
-      {showFolderForm && (
+      {(showFolderForm || editingFolder) && (
         <FolderForm
-          onClose={() => setShowFolderForm(false)}
-          onSaved={handleFolderSaved}
+          key={editingFolder?.id ?? 'new'}
+          folder={editingFolder ?? undefined}
+          onClose={() => {
+            setShowFolderForm(false)
+            setEditingFolder(null)
+          }}
+          onSaved={savedFolder => {
+            handleFolderSaved(savedFolder)
+            setEditingFolder(null)
+          }}
         />
+      )}
+
+      {deletingFolder && (
+        <div className="folder-modal-backdrop">
+          <div
+            className="folder-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-folder-title"
+            aria-describedby="delete-folder-description"
+          >
+            <h2 id="delete-folder-title">Delete Folder?</h2>
+
+            <p id="delete-folder-description">
+              Are you sure you want to delete "{deletingFolder.name}"?
+              Your saved verses will remain in All Verses and any other
+              folders they're assigned to.
+            </p>
+
+            {deleteError && <p role="alert">{deleteError}</p>}
+
+            <div className="folder-form-actions">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setDeletingFolder(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={handleDeleteFolder}
+              >
+                {deleting ? 'Deleting...' : 'Delete Folder'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   )
