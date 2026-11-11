@@ -30,7 +30,7 @@ export default function Memorize() {
             </span>
           </Link>
 
-          <Link to="/memory" className="memorize-card">
+          <Link to="/memorization" className="memorize-card">
             <div className="memorize-card-content">
               <img
                 src={BrainIcon}
@@ -38,7 +38,7 @@ export default function Memorize() {
                 className="memorize-card-icon"
               />
 
-              <h2>Memory Methods</h2>
+              <h2>My Memory</h2>
               <p>Practice and review Scripture</p>
             </div>
 

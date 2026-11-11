@@ -33,6 +33,9 @@ export default function SavedPassageList({
   const [openMenuId, setOpenMenuId] = useState<number | null>(null)
   const [managingPassage, setManagingPassage] = useState<SavedPassage | null>(null)
   const [deletingPassage, setDeletingPassage] = useState<SavedPassage | null>(null)
+  const [memorizingPassage, setMemorizingPassage] = useState<SavedPassage | null>(null)
+  const [startedPassageIds, setStartedPassageIds] = useState<number[]>([])
+  const [startingMemorization, setStartingMemorization] = useState(false)
   const [folders, setFolders] = useState<VerseFolder[]>([])
   const [selectedFolders, setSelectedFolders] = useState<number[]>([])
   const [loadingFolders, setLoadingFolders] = useState(false)
@@ -40,6 +43,26 @@ export default function SavedPassageList({
   const [error, setError] = useState('')
   const menuRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    async function loadMemorizationProgress() {
+      try {
+        const response = await fetch('/api/memorization', {
+          credentials: 'include',
+        })
+
+        if (!response.ok) throw new Error()
+
+        const progress: { savedPassageId: number }[] = await response.json()
+
+        setStartedPassageIds(progress.map(item => item.savedPassageId))
+      } catch {
+        setError('Unable to load memorization progress.')
+      }
+    }
+
+    void loadMemorizationProgress()
+  }, [])
 
   useEffect(() => {
     if (openMenuId === null) return
@@ -209,6 +232,41 @@ export default function SavedPassageList({
     }
   }
 
+  async function startMemorizing() {
+    if (!memorizingPassage || startingMemorization) return
+
+    setStartingMemorization(true)
+    setError('')
+
+    try {
+      const response = await fetch(
+        `/api/memorization/${memorizingPassage.id}/start`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'X-Indwell-Request': '1',
+          },
+        }
+      )
+
+      if (!response.ok) throw new Error()
+
+      const passageId = memorizingPassage.id
+
+      setStartedPassageIds(current =>
+        current.includes(passageId) ? current : [...current, passageId]
+      )
+
+      setMemorizingPassage(null)
+      navigate(`/memorization/${passageId}`)
+    } catch {
+      setError('Unable to start memorizing. Please try again.')
+    } finally {
+      setStartingMemorization(false)
+    }
+  }
+
   return (
     <div className="saved-passage-list">
       <div className="saved-passage-search">
@@ -246,7 +304,25 @@ export default function SavedPassageList({
       ) : (
         <div className="saved-passage-cards">
           {filteredPassages.map(passage => (
-            <article className="saved-passage-card" key={passage.id}>
+            <article
+              className="saved-passage-card"
+              key={passage.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                setOpenMenuId(null)
+                setMemorizingPassage(passage)
+              }}
+              onKeyDown={event => {
+                if (event.target !== event.currentTarget) return
+
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  setOpenMenuId(null)
+                  setMemorizingPassage(passage)
+                }
+              }}
+            >
               <div className="saved-passage-card-heading">
                 <h2>{formatReference(passage)}</h2>
 
@@ -258,6 +334,8 @@ export default function SavedPassageList({
                   <div
                     className="saved-passage-menu-wrapper"
                     ref={openMenuId === passage.id ? menuRef : null}
+                    onClick={event => event.stopPropagation()}
+                    onKeyDown={event => event.stopPropagation()}
                   >
                     <button
                       type="button"
@@ -410,6 +488,56 @@ export default function SavedPassageList({
           </div>
         </div>
       )}
+
+      
+      {memorizingPassage && (
+        <div className="folder-modal-backdrop">
+          <div
+            className="folder-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="start-memorizing-title"
+          >
+            <h2 id="start-memorizing-title">
+              {startedPassageIds.includes(memorizingPassage.id)
+                ? 'Keep Memorizing?'
+                : 'Start Memorizing?'}
+            </h2>
+
+            <p>
+              {startedPassageIds.includes(memorizingPassage.id)
+                ? 'Would you like to continue memorizing '
+                : 'Would you like to begin memorizing '}
+              <strong>{formatReference(memorizingPassage)}</strong>?
+            </p>
+
+            {error && <p role="alert">{error}</p>}
+
+            <div className="folder-form-actions memorization-confirm-actions">
+              <button
+                type="button"
+                disabled={startingMemorization}
+                onClick={() => setMemorizingPassage(null)}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                disabled={startingMemorization}
+                onClick={() => void startMemorizing()}
+              >
+                {startingMemorization
+                  ? 'Loading...'
+                  : startedPassageIds.includes(memorizingPassage.id)
+                    ? 'Keep Memorizing'
+                    : 'Start Memorizing'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }

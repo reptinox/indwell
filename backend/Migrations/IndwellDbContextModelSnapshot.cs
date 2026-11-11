@@ -22,6 +22,48 @@ namespace backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Indwell.Models.MemorizationProgress", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("LastSuccessfulTestAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("NeedsRefreshing")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("NextReviewAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ReviewStage")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SavedPassageId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("SuccessfulDays")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "SavedPassageId")
+                        .IsUnique();
+
+                    b.ToTable("MemorizationProgresses");
+                });
+
             modelBuilder.Entity("Indwell.Models.OneTimeCommitment", b =>
                 {
                     b.Property<int>("Id")
@@ -323,6 +365,16 @@ namespace backend.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("VerseFolders");
+                });
+
+            modelBuilder.Entity("Indwell.Models.MemorizationProgress", b =>
+                {
+                    b.HasOne("backend.Models.SavedPassage", null)
+                        .WithMany()
+                        .HasForeignKey("UserId", "SavedPassageId")
+                        .HasPrincipalKey("UserId", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Indwell.Models.OneTimeCommitment", b =>

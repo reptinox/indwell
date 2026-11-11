@@ -16,6 +16,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
     public DbSet<VerseFolder> VerseFolders => Set<VerseFolder>();
     public DbSet<SavedPassageFolder> SavedPassageFolders => Set<SavedPassageFolder>();
     public DbSet<ScriptureCache> ScriptureCaches => Set<ScriptureCache>();
+    public DbSet<MemorizationProgress> MemorizationProgresses => Set<MemorizationProgress>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -188,6 +189,34 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
 
             entity.Property(c => c.FetchedAt)
                 .IsRequired();
+        });
+
+        modelBuilder.Entity<MemorizationProgress>(entity =>
+        {
+            entity.HasKey(progress => progress.Id);
+
+            entity.HasIndex(progress => new
+            {
+                progress.UserId,
+                progress.SavedPassageId
+            }).IsUnique();
+
+            entity.HasOne<SavedPassage>()
+                .WithMany()
+                .HasForeignKey(progress => new
+                {
+                    progress.UserId,
+                    progress.SavedPassageId
+                })
+                .HasPrincipalKey(p => new
+                {
+                    p.UserId,
+                    p.Id
+                })
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.Property(progress => progress.Status)
+                .HasMaxLength(20);
         });
 
     }

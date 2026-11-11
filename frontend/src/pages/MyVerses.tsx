@@ -96,6 +96,14 @@ export default function MyVerses() {
         <p>Your personal Scripture collection.</p>
 
         <button
+            type="button"
+            className="saved-verses-back"
+            onClick={() => navigate('/memorize')}
+        >
+            ← Back to Memorize
+        </button>
+
+        <button
           type="button"
           className="all-verses-card"
           onClick={() => navigate('/my-verses/all')}

@@ -14,6 +14,12 @@ import MyVerses from './pages/MyVerses'
 import Memory from './pages/Memory'
 import AllVerses from './pages/AllVerses'
 import FolderVerses from './pages/FolderVerses'
+import Memorization from './pages/Memorization'
+import MemorizationOptions from './pages/MemorizationOptions'
+import ProgressiveRecall from './pages/ProgressiveRecall'
+import FirstLetterRecall from './pages/FirstLetterRecall'
+import TestYourself from './pages/TestYourself'
+import MemorizationCategory from './pages/MemorizationCategory'
 import RequireAuth from './auth/RequireAuth'
 
 function App() {
@@ -33,6 +39,12 @@ function App() {
           <Route path="/memory" element={<Memory />} />
           <Route path="/my-verses/all" element={<AllVerses />} />
           <Route path="/my-verses/folders/:id" element={<FolderVerses />} />
+          <Route path="/memorization" element={<Memorization />} />
+          <Route path="/memorization/:passageId" element={<MemorizationOptions />} />
+          <Route path="/memorization/:passageId/recall" element={<ProgressiveRecall />} />
+          <Route path="/memorization/:passageId/first-letter" element={<FirstLetterRecall />} />
+          <Route path="/memorization/:passageId/test" element={<TestYourself />} />
+          <Route path="/memorization/category/:category" element={<MemorizationCategory />} />
         </Route>
 
         <Route path="/login" element={<Login />} />

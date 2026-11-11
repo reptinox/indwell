@@ -2996,6 +2996,11 @@ body {
   font-weight: 600;
 }
 
+.saved-passage-card:focus-visible {
+  outline: 2px solid #6F806A;
+  outline-offset: 3px;
+}
+
 .saved-passage-translation {
   color: #6F806A;
   font-size: 0.8rem;
@@ -3101,3 +3106,394 @@ body {
   background: #f3dada;
 }
 
+/* =========================
+   MEMORIZATION
+   ========================= */
+
+.memorization-methods {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.memorization-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.memorization-methods button,
+.memorization-sections button {
+  background: #f5f1e8;
+  border: 1px solid rgba(23, 59, 53, 0.12);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  color: #173B35;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.memorization-methods button:hover,
+.memorization-sections button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(23, 59, 53, 0.1);
+}
+
+.memorization-methods h2,
+.memorization-sections h2 {
+  margin: 0 0 0.5rem;
+}
+
+.memorization-methods p,
+.memorization-sections p {
+  margin: 0;
+}
+
+.memorization-sections button h2 {
+  color: #173B35;
+}
+
+.memorization-sections button p {
+  color: #6F806A;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.memorization-confirm-actions {
+  justify-content: center;
+}
+
+@media (max-width: 650px) {
+  .memorization-methods,
+  .memorization-sections {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================
+   PROGRESSIVE RECALL
+   ========================= */
+
+.recall-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2rem 0 1rem;
+  color: #6F806A;
+  font-size: 0.95rem;
+}
+
+.recall-passage {
+  background: #f5f1e8;
+  border: 1px solid rgba(23, 59, 53, 0.12);
+  border-radius: 12px;
+  padding: 2rem;
+  line-height: 2.3;
+  color: #173B35;
+  font-size: 1.15rem;
+}
+
+.recall-word {
+  display: inline-grid;
+  position: relative;
+  margin-right: 0.4rem;
+  vertical-align: baseline;
+}
+
+.recall-word-hidden {
+  color: transparent;
+}
+
+.recall-hidden-placeholder {
+  grid-area: 1 / 1;
+  align-self: center;
+  width: 100%;
+  height: 1.15em;
+  background: #dce7d8;
+  border-radius: 4px;
+}
+
+.recall-word-measure {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.recall-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.recall-actions button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #173b35;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.recall-actions .recall-primary-button {
+  background: #173b35;
+  color: #fff;
+}
+
+.recall-actions .recall-primary-button:hover:not(:disabled) {
+  background: #24564c;
+  transform: translateY(-2px);
+}
+
+.recall-actions .recall-secondary-button {
+  background: #f5f1e8;
+  color: #173b35;
+}
+
+.recall-actions .recall-secondary-button:hover:not(:disabled) {
+  background: #ece7dd;
+  transform: translateY(-2px);
+}
+
+.recall-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* Progressive Recall typing */
+
+.recall-typing-passage {
+  position: relative;
+  cursor: text;
+}
+
+.recall-keyboard-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.recall-typing-word {
+  position: relative;
+}
+
+.recall-word-untyped {
+  color: #6f806a;
+}
+
+.recall-word-correct {
+  color: #173b35;
+}
+
+.recall-word-incorrect {
+  color: #b44848;
+}
+
+.recall-word-active::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 15%;
+  height: 65%;
+  width: 2px;
+  background: #173b35;
+  animation: recall-cursor-blink 1s step-end infinite;
+}
+
+@keyframes recall-cursor-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.first-letter-highlight {
+  font-weight: 600;
+}
+
+@media (max-width: 650px) {
+  .recall-passage {
+    padding: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .recall-actions {
+    gap: 0.5rem;
+  }
+
+  .recall-actions button {
+    padding: 0.65rem 0.9rem;
+  }
+}
+
+.recall-test-result {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: #173b35;
+}
+
+.recall-test-result h2 {
+  margin-bottom: 0.5rem;
+}
+
+.recall-test-result p {
+  margin: 0.35rem 0;
+}
+
+/* =========================
+   MEMORIZATION CATEGORIES
+   ========================= */
+
+
+.memory-category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.memory-category-passage {
+  width: 100%;
+  padding: 1.5rem;
+  border: 1px solid rgba(23, 59, 53, 0.15);
+  border-radius: 12px;
+  background: #f5f1e8;
+  color: #173b35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.memory-category-passage:hover {
+  border-color: #6f806a;
+  transform: translateY(-2px);
+}
+
+.memory-category-heading,
+.memory-category-progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.memory-category-heading h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: #173b35;
+}
+
+.memory-category-heading > span {
+  color: #6f806a;
+  font-size: 0.85rem;
+}
+
+.memory-category-progress-label {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: #6f806a;
+}
+
+.memory-category-progress-bar {
+  height: 7px;
+  background: #dce7d8;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.memory-category-progress-bar > div {
+  height: 100%;
+  background: #6f806a;
+  border-radius: 20px;
+  transition: width 0.3s;
+}
+
+.memory-category-status {
+  margin: 1.25rem 0 0;
+  color: #6f806a;
+  font-size: 0.9rem;
+}
+
+.memory-category-continue {
+  display: block;
+  margin-top: 1rem;
+  text-align: right;
+  color: #6F806A;
+  font-size: 0.9rem;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.memory-category-passage:hover .memory-category-continue {
+  color: #173B35;
+  transform: translateX(5px);
+}
+
+.memory-category-preview {
+  margin: 0.75rem 0 0;
+  color: #6F806A;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.6;
+
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.memory-category-search {
+  display: block;
+  width: 100%;
+  max-width: 27rem;
+  box-sizing: border-box;
+  margin: 0 auto 1.5rem;
+  padding: 1rem 1.25rem;
+
+  background-color: #F5F1E8;
+  border: none;
+  border-radius: 1rem;
+  outline: none;
+
+  color: #173B35;
+  font-family: inherit;
+  font-size: 1rem;
+
+  box-shadow: 0 0.4rem 1.2rem rgba(23, 59, 53, 0.12);
+  transition: box-shadow 0.3s ease;
+}
+
+.memory-category-search:focus {
+  box-shadow: 0 0.5rem 1.4rem rgba(23, 59, 53, 0.2);
+}
+
+.memory-category-search::placeholder {
+  color: #6F806A;
+}
+
+.memory-category-status {
+  margin: 1.25rem 0 0;
+  color: #173B35;
+  font-size: 0.9rem;
+}
+
+.memory-category-status-due {
+  color: #B44848;
+}
+
+.recall-next-review {
+  color: #6F806A;
+  font-size: 0.95rem;
+  margin-top: 0.5rem;
+}

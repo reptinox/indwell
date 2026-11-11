@@ -296,6 +296,7 @@ app.MapOneTimeCommitmentEndpoints();
 app.MapTimeZoneEndpoints();
 app.MapVerseFolderEndpoints();
 app.MapSavedPassageEndpoints();
+app.MapMemorizationEndpoints();
 app.Run();
 static object Profile(User user) => new
 {
