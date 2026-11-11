@@ -9,6 +9,7 @@ interface VerseFolder {
 
 interface SavePassageDialogProps {
   verseId: string
+  endVerse?: number
   reference: string
   translation: string
   onClose: () => void
@@ -17,6 +18,7 @@ interface SavePassageDialogProps {
 
 export default function SavePassageDialog({
   verseId,
+  endVerse,
   reference,
   translation,
   onClose,
@@ -81,13 +83,16 @@ export default function SavePassageDialog({
     const book = parts[0]
     const chapter = Number(parts[1])
     const verse = Number(parts[2])
+    const lastVerse = endVerse ?? verse
 
     if (
       !book ||
       !Number.isInteger(chapter) ||
       !Number.isInteger(verse) ||
+      !Number.isInteger(lastVerse) ||
       chapter < 1 ||
-      verse < 1
+      verse < 1 ||
+      lastVerse < verse
     ) {
       setError('Invalid Scripture reference.')
       return
@@ -109,7 +114,7 @@ export default function SavePassageDialog({
           startChapter: chapter,
           startVerse: verse,
           endChapter: chapter,
-          endVerse: verse,
+          endVerse: lastVerse,
           translation,
           folderIds: selectedFolders,
         }),

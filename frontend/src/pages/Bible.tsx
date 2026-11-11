@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { saveLastReadPassage } from '../services/lastReadService'
 import { bibleBooks, type BibleBook } from '../data/BibleBooks'
+import SavePassageDialog from '../components/SavePassageDialog'
 
 function Bible() {
   const [selectedBook, setSelectedBook] = useState<BibleBook | null>(null)
@@ -9,6 +10,9 @@ function Bible() {
   const [displayedBook, setDisplayedBook] = useState<BibleBook | null>(null)
   const [displayedChapter, setDisplayedChapter] = useState<number | null>(null)
   const [passage, setPassage] = useState("")
+  const [selectedVerses, setSelectedVerses] = useState<number[]>([])
+  const [showSaveDialog, setShowSaveDialog] = useState(false)
+  const passageTextRef = useRef<HTMLDivElement>(null)
   const passageRef = useRef<HTMLHeadingElement>(null)
   const { user, loading: authLoading, updateUser } = useAuth()
   const preferredTranslation = user?.preferredTranslation ?? "NIV"
@@ -52,6 +56,7 @@ function Bible() {
         if (currentRequest !== requestId.current) return
 
         setPassage(data.data.content)
+        setSelectedVerses([])
         setDisplayedBook(book)
         setDisplayedChapter(chapter)
         setSelectedBook(book)
@@ -107,6 +112,187 @@ function Bible() {
 
     void loadChapter(book, user.lastReadChapter, false, false)
   }, [authLoading, user, preferredTranslation])
+
+  function getClickedVerse(event: React.MouseEvent<HTMLDivElement>): number | null {
+    const container = passageTextRef.current
+    if (!container) return null
+
+    const markers = Array.from(
+        container.querySelectorAll<HTMLElement>('[data-sid][data-number]')
+    )
+
+    const target = event.target as HTMLElement
+
+    // Clicking directly on a verse number.
+    const directMarker = target.closest<HTMLElement>('[data-sid][data-number]')
+
+    if (directMarker) {
+        return Number(directMarker.dataset.number)
+    }
+
+    // Find the exact text position underneath the mouse.
+    const range = document.caretRangeFromPoint(event.clientX, event.clientY)
+    if (!range || !container.contains(range.startContainer)) return null
+
+    let clickedVerse: number | null = null
+
+    for (const marker of markers) {
+        const markerRange = document.createRange()
+        markerRange.selectNode(marker)
+
+        if (
+        markerRange.compareBoundaryPoints(
+            Range.END_TO_START,
+            range
+        ) <= 0
+        ) {
+        clickedVerse = Number(marker.dataset.number)
+        } else {
+        break
+        }
+    }
+
+    return clickedVerse
+  }
+
+  function selectVerse(verseNumber: number) {
+    setSelectedVerses(current => {
+        if (current.length === 0) {
+        return [verseNumber]
+        }
+
+        const start = Math.min(...current)
+        const end = Math.max(...current)
+
+        // Clicking the only selected verse clears everything.
+        if (start === end && verseNumber === start) {
+        return []
+        }
+
+        // Clicking the top endpoint leaves only the bottom.
+        if (verseNumber === start) {
+        return [end]
+        }
+
+        // Clicking the bottom endpoint leaves only the top.
+        if (verseNumber === end) {
+        return [start]
+        }
+
+        let from: number
+        let to: number
+
+        if (verseNumber < start) {
+        // Extend the selection upward, keeping the bottom.
+        from = verseNumber
+        to = end
+        } else {
+        // Adjust the bottom endpoint, keeping the top.
+        from = start
+        to = verseNumber
+        }
+
+        return Array.from(
+        { length: to - from + 1 },
+        (_, index) => from + index
+        )
+    })
+  }
+
+  useEffect(() => {
+    const container = passageTextRef.current
+
+    CSS.highlights.delete('selected-bible-verses')
+
+    if (!container || selectedVerses.length === 0) return
+    if (!('Highlight' in window) || !CSS.highlights) return
+
+    const markers = Array.from(
+        container.querySelectorAll<HTMLElement>('[data-sid][data-number]')
+    )
+
+    if (markers.length === 0) return
+
+    const firstVerse = Math.min(...selectedVerses)
+    const lastVerse = Math.max(...selectedVerses)
+
+    const startIndex = markers.findIndex(
+        marker => Number(marker.dataset.number) === firstVerse
+    )
+
+    const endIndex = markers.findIndex(
+        marker => Number(marker.dataset.number) === lastVerse
+    )
+
+    if (startIndex === -1 || endIndex === -1) return
+
+    const range = document.createRange()
+
+    // Start at the first selected verse number.
+    range.setStartBefore(markers[startIndex])
+
+    // End just before the next verse, or at the end of the chapter.
+    if (endIndex + 1 < markers.length) {
+        range.setEndBefore(markers[endIndex + 1])
+    } else {
+        range.setEnd(container, container.childNodes.length)
+    }
+
+    const headings = Array.from(
+    container.querySelectorAll<HTMLElement>('p.s1')
+    )
+
+    const ranges: Range[] = []
+    let startNode = range.startContainer
+    let startOffset = range.startOffset
+
+    for (const heading of headings) {
+    const headingStart = document.createRange()
+    headingStart.setStartBefore(heading)
+    headingStart.collapse(true)
+
+    const headingEnd = document.createRange()
+    headingEnd.setStartAfter(heading)
+    headingEnd.collapse(true)
+
+    // Skip headings outside the selected range.
+    if (
+        range.comparePoint(heading, 0) === -1 ||
+        range.comparePoint(heading, heading.childNodes.length) === 1
+    ) {
+        continue
+    }
+
+    // Highlight the text before this heading.
+    const beforeHeading = document.createRange()
+    beforeHeading.setStart(startNode, startOffset)
+    beforeHeading.setEndBefore(heading)
+
+    if (!beforeHeading.collapsed) {
+        ranges.push(beforeHeading)
+    }
+
+    // Continue after the heading.
+    startNode = headingEnd.startContainer
+    startOffset = headingEnd.startOffset
+    }
+
+    // Highlight the remaining Scripture text.
+    const remaining = document.createRange()
+    remaining.setStart(startNode, startOffset)
+    remaining.setEnd(range.endContainer, range.endOffset)
+
+    if (!remaining.collapsed) {
+    ranges.push(remaining)
+    }
+
+    const highlight = new Highlight(...ranges)
+    CSS.highlights.set('selected-bible-verses', highlight)
+
+    return () => {
+        CSS.highlights.delete('selected-bible-verses')
+    }
+  }, [selectedVerses, passage])
 
   function changeChapter(direction: "previous" | "next") {
     if (!displayedBook || !displayedChapter) return
@@ -260,9 +446,18 @@ function Bible() {
         </div>
 
         <div
-          className="passage-text"
-          dangerouslySetInnerHTML={{ __html: passage }}
+            ref={passageTextRef}
+            className="passage-text"
+            dangerouslySetInnerHTML={{ __html: passage }}
+            onClick={event => {
+                const verseNumber = getClickedVerse(event)
+
+                if (verseNumber !== null) {
+                selectVerse(verseNumber)
+                }
+            }}
         />
+
         <div className="chapter-navigation">
             <button
                 type="button"
@@ -290,6 +485,57 @@ function Bible() {
     )}
 
     </div>
+
+    {selectedVerses.length > 0 && displayedBook && displayedChapter && (
+        <div className="bible-selection-bar">
+            <div className="bible-selection-bar-content">
+            <span>
+                {displayedBook.name} {displayedChapter}:
+                {Math.min(...selectedVerses)}
+                {selectedVerses.length > 1
+                ? `–${Math.max(...selectedVerses)}`
+                : ''}
+            </span>
+
+            <button
+                type="button"
+                className="bible-selection-save"
+                onClick={() => setShowSaveDialog(true)}
+                >
+                Add to My Verses
+            </button>
+
+            <button
+                type="button"
+                className="bible-selection-clear"
+                onClick={() => setSelectedVerses([])}
+                aria-label="Clear selection"
+            >
+                ×
+            </button>
+            </div>
+        </div>
+    )}
+
+    {showSaveDialog &&
+        selectedVerses.length > 0 &&
+        displayedBook &&
+        displayedChapter && (
+            <SavePassageDialog
+            verseId={`${displayedBook.id}.${displayedChapter}.${Math.min(...selectedVerses)}`}
+            endVerse={Math.max(...selectedVerses)}
+            reference={`${displayedBook.name} ${displayedChapter}:${Math.min(...selectedVerses)}${
+                selectedVerses.length > 1
+                ? `–${Math.max(...selectedVerses)}`
+                : ''
+            }`}
+            translation={preferredTranslation}
+            onClose={() => setShowSaveDialog(false)}
+            onSaved={() => {
+                setSelectedVerses([])
+            }}
+            />
+        )}
     </main>
   )
 }
