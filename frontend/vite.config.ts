@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig(({ command }) => {
   let https
@@ -25,7 +26,54 @@ export default defineConfig(({ command }) => {
   }
 
   return {
-    plugins: [react()],
+    plugins: [
+      react(),
+      VitePWA({
+        registerType: 'autoUpdate',
+
+        includeAssets: ['favicon.ico', 'apple-touch-icon.png'],
+
+        manifest: {
+          name: 'Indwell',
+          short_name: 'Indwell',
+          description: 'Memorize. Reflect. Live.',
+          theme_color: '#173B35',
+          background_color: '#ECE7DD',
+          display: 'standalone',
+          start_url: '/',
+          scope: '/',
+
+          icons: [
+            {
+              src: '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+            },
+            {
+              src: '/pwa-maskable-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+
+          navigateFallback: '/index.html',
+
+          navigateFallbackDenylist: [/^\/api\//],
+
+          runtimeCaching: [],
+        },
+      }),
+    ],
     server: {
       https,
       port: 5173,

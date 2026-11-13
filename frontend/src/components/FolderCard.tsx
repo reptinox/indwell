@@ -5,8 +5,8 @@ type FolderCardProps = {
   name: string
   color: string
   onClick: () => void
-  onEdit: () => void
-  onDelete: () => void
+  onEdit?: () => void
+  onDelete?: () => void
 }
 
 export default function FolderCard({
@@ -45,42 +45,44 @@ export default function FolderCard({
         <span>{name}</span>
       </button>
 
-      <div className="verse-folder-menu-container">
-        <button
-          type="button"
-          className="verse-folder-menu-button"
-          aria-label={`Options for ${name}`}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen(open => !open)}
-        >
-          ⋯
-        </button>
+      {onEdit && onDelete && (
+        <div className="verse-folder-menu-container">
+          <button
+            type="button"
+            className="verse-folder-menu-button"
+            aria-label={`Options for ${name}`}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(open => !open)}
+          >
+            ⋯
+          </button>
 
-        {menuOpen && (
-          <div className="verse-folder-menu">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false)
-                onEdit()
-              }}
-            >
-              Edit Folder
-            </button>
+          {menuOpen && (
+            <div className="verse-folder-menu">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false)
+                  onEdit()
+                }}
+              >
+                Edit Folder
+              </button>
 
-            <button
-              type="button"
-              className="verse-folder-delete-option"
-              onClick={() => {
-                setMenuOpen(false)
-                onDelete()
-              }}
-            >
-              Delete Folder
-            </button>
-          </div>
-        )}
-      </div>
+              <button
+                type="button"
+                className="verse-folder-delete-option"
+                onClick={() => {
+                  setMenuOpen(false)
+                  onDelete()
+                }}
+              >
+                Delete Folder
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

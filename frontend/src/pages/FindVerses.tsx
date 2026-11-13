@@ -1,8 +1,9 @@
-import TopicCard from '../components/TopicCard'
 import { useState } from 'react'
 import { bibleBooks } from "../data/BibleBooks"
 import { useAuth } from '../auth/AuthContext'
 import SavePassageDialog from '../components/SavePassageDialog'
+import FolderCard from '../components/FolderCard'
+import { useNavigate } from 'react-router-dom'
 
 interface SearchResult {
   id: string
@@ -21,6 +22,7 @@ function FindVerses() {
   const preferredTranslation = user?.preferredTranslation ?? "NIV"
   const [resultsTranslation, setResultsTranslation] = useState(preferredTranslation)
   const [verseToSave, setVerseToSave] = useState<SearchResult | null>(null)
+  const navigate = useNavigate()
 
   
   
@@ -178,44 +180,24 @@ function FindVerses() {
       {!hasSearched && (
         <section className="find-topics">
           <h2>Browse by Topic</h2>
-
-          <section className="topic-card-grid">
-            <TopicCard
-                title="Anxiety"
-                description="Find peace and truth in moments of worry and fear."
-                path="/find/anxiety"
-            />
-
-            <TopicCard
-                title="Strength"
-                description="Find encouragement and strength for difficult moments."
-                path="/find/strength"
-            />
-
-            <TopicCard
-                title="Hope"
-                description="Hold onto God's promises through every season."
-                path="/find/hope"
-            />
-
-            <TopicCard
-                title="Faith"
-                description="Grow in trust and confidence in God."
-                path="/find/faith"
-            />
-
-            <TopicCard
-                title="Prayer"
-                description="Find Scripture to guide and encourage your prayer life."
-                path="/find/prayer"
-            />
-
-            <TopicCard
-                title="Wisdom"
-                description="Find biblical wisdom and guidance for everyday life."
-                path="/find/wisdom"
-            />
-            </section>
+          
+            <div className="verse-folder-grid">
+              {[
+                { title: 'Anxiety', path: '/find/anxiety', color: '#C58E9D' },
+                { title: 'Strength', path: '/find/strength', color: '#BD8976' },
+                { title: 'Hope', path: '/find/hope', color: '#A194C4' },
+                { title: 'Faith', path: '/find/faith', color: '#79927C' },
+                { title: 'Prayer', path: '/find/prayer', color: '#C5A064' },
+                { title: 'Wisdom', path: '/find/wisdom', color: '#829CC1' },
+              ].map(topic => (
+                <FolderCard
+                  key={topic.title}
+                  name={topic.title}
+                  color={topic.color}
+                  onClick={() => navigate(topic.path)}
+                />
+              ))}
+            </div>
           </section>
       )}
 
