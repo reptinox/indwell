@@ -3,6 +3,7 @@ import './App.css'
 import { Routes, Route } from 'react-router-dom'
 
 import Header from './components/Header'
+import BottomNav from './components/BottomNav'
 import Home from './pages/Home'
 import FindVerses from './pages/FindVerses'
 import Bible from './pages/Bible'
@@ -26,6 +27,7 @@ function App() {
   return (
     <>
       <Header />
+      <BottomNav />
 
       <Routes>
         <Route path="/" element={<Home />} />

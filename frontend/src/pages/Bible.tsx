@@ -12,6 +12,7 @@ function Bible() {
   const [passage, setPassage] = useState("")
   const [selectedVerses, setSelectedVerses] = useState<number[]>([])
   const [showSaveDialog, setShowSaveDialog] = useState(false)
+  const [mobileSelectorOpen, setMobileSelectorOpen] = useState(false)
   const passageTextRef = useRef<HTMLDivElement>(null)
   const passageRef = useRef<HTMLHeadingElement>(null)
   const { user, loading: authLoading, updateUser } = useAuth()
@@ -339,6 +340,39 @@ function Bible() {
 
   return (
     <main className="bible-page">
+        <div className="bible-mobile-header">
+            <button
+                type="button"
+                className="bible-mobile-selector-button"
+                onClick={() => setMobileSelectorOpen(open => !open)}
+                aria-expanded={mobileSelectorOpen}
+                aria-controls="bible-book-selector"
+            >
+                {displayedBook && displayedChapter
+                ? `${displayedBook.name} ${displayedChapter}`
+                : 'Select Passage'}
+                <svg
+                    className={`bible-mobile-chevron ${mobileSelectorOpen ? 'open' : ''}`}
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    >
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
+
+            <span className="bible-mobile-translation">
+                {preferredTranslation}
+            </span>
+        </div>
+
+
         {chapterLoading && (
           <p role="status">Loading chapter...</p>
         )}
@@ -352,7 +386,12 @@ function Bible() {
             displayedBook && displayedChapter ? "passage-open" : ""
         }`}
         >
-      <section className="bible-selector">
+      <section
+        id="bible-book-selector"
+        className={`bible-selector ${
+            mobileSelectorOpen ? 'mobile-open' : ''
+        }`}
+      >
         <div
             className={`bible-selector-slider ${
             selectedBook ? "show-chapters" : ""
@@ -424,7 +463,8 @@ function Bible() {
                         className={selectedChapter === chapter ? "selected" : ""}
                         onClick={() => {
                             setSelectedChapter(chapter)
-                            loadChapter(selectedBook, chapter)
+                            setMobileSelectorOpen(false)
+                            void loadChapter(selectedBook, chapter)
                         }}
                         >
                         {chapter}
