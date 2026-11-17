@@ -34,7 +34,7 @@ builder.Services
     {
         options.Cookie.Name = "IndwellAuth";
         options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SameSite = SameSiteMode.None;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromDays(30);
         options.SlidingExpiration = true;
@@ -79,12 +79,17 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+
+var frontendOrigins = builder.Configuration
+    .GetSection("Frontend:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
     {
         policy
-            .WithOrigins("https://localhost:5173")
+            .WithOrigins(frontendOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
@@ -158,7 +163,6 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
-app.UseRateLimiter();
 
 // Development tools
 if (app.Environment.IsDevelopment())
