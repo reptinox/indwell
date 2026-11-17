@@ -14,7 +14,10 @@ export interface AuthState {
   loading: boolean
   error: string
   refresh: () => Promise<void>
-  authenticate: (mode: 'login' | 'register', email: string, password: string) => Promise<void>
+  authenticate: (email: string, password: string) => Promise<void>
+  register: (email: string, password: string) => Promise<void>
+  resendVerification: (email: string) => Promise<void>
+  demoLogin: () => Promise<void>;
   logout: () => Promise<void>
   updateUser: (user: User) => void
 }

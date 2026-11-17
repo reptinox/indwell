@@ -9,14 +9,18 @@ using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container
 builder.Services.AddOpenApi();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient<EmailService>();
 builder.Services.AddScoped<PasswordHasher<User>>();
 builder.Services.AddScoped<ScriptureCacheService>();
+builder.Services.AddHostedService<DemoCleanupService>();
 
 builder.Services.AddDbContext<IndwellDbContext>(options =>
     options.UseNpgsql(
@@ -34,6 +38,33 @@ builder.Services
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromDays(30);
         options.SlidingExpiration = true;
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var userIdClaim = context.Principal?
+                .FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (!int.TryParse(userIdClaim, out var userId))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync();
+                return;
+            }
+
+            var db = context.HttpContext.RequestServices
+                .GetRequiredService<IndwellDbContext>();
+
+            var user = await db.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user is null ||
+                (user.IsDemo &&
+                user.DemoExpiresAt <= DateTime.UtcNow))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync();
+            }
+        };
         options.Events.OnRedirectToLogin = context =>
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -60,7 +91,74 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("registration", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.AddPolicy("resend-verification", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.AddPolicy("verify-email", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.AddPolicy("demo", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+
+    options.AddPolicy("login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString()
+                ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
+
 var app = builder.Build();
+app.UseRateLimiter();
 
 // Development tools
 if (app.Environment.IsDevelopment())
@@ -70,6 +168,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -98,72 +197,6 @@ app.Use(async (context, next) =>
         context.Response.Headers.CacheControl = "no-store";
 
     await next();
-});
-
-
-// Authentication endpoints
-app.MapGet("/api/auth/me", async (HttpContext context, IndwellDbContext db) =>
-{
-    if (!int.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
-        return Results.Unauthorized();
-    var user = await db.Users.FindAsync(id);
-    if (user is null)
-    {
-        await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return Results.Unauthorized();
-    }
-    return Results.Ok(Profile(user));
-}).RequireAuthorization();
-
-app.MapPost("/api/auth/register", async (
-    RegisterRequest request, IndwellDbContext db,
-    PasswordHasher<User> hasher, HttpContext context) =>
-{
-    var email = (request.Email ?? "").Trim().ToLowerInvariant();
-    if (email.Length > 254 || !MailAddress.TryCreate(email, out var address) || address.Address != email)
-        return Results.BadRequest(new { message = "Enter a valid email address." });
-    if (string.IsNullOrWhiteSpace(request.Password) || request.Password.Length < 8 || request.Password.Length > 128)
-        return Results.BadRequest(new { message = "Use a password between 8 and 128 characters." });
-    if (await db.Users.AnyAsync(u => u.Email.ToLower() == email))
-        return Results.Conflict(new { message = "An account with this email already exists." });
-    var user = new User { Email = email, PreferredTranslation = "NIV" };
-    user.PasswordHash = hasher.HashPassword(user, request.Password);
-    db.Users.Add(user);
-    try { await db.SaveChangesAsync(); }
-    catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
-    {
-        return Results.Conflict(new { message = "An account with this email already exists." });
-    }
-    await SignIn(context, user);
-    return Results.Ok(Profile(user));
-});
-
-app.MapPost("/api/auth/login", async (
-    RegisterRequest request, IndwellDbContext db,
-    PasswordHasher<User> hasher, HttpContext context) =>
-{
-    var email = (request.Email ?? "").Trim().ToLowerInvariant();
-    if (string.IsNullOrEmpty(request.Password) || request.Password.Length > 128)
-        return Results.Json(new { message = "Invalid email or password." }, statusCode: 401);
-    var user = await db.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == email);
-    if (user is null)
-        return Results.Json(new { message = "Invalid email or password." }, statusCode: 401);
-    var result = hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
-    if (result == PasswordVerificationResult.Failed)
-        return Results.Json(new { message = "Invalid email or password." }, statusCode: 401);
-    if (result == PasswordVerificationResult.SuccessRehashNeeded)
-    {
-        user.PasswordHash = hasher.HashPassword(user, request.Password);
-        await db.SaveChangesAsync();
-    }
-    await SignIn(context, user);
-    return Results.Ok(Profile(user));
-});
-
-app.MapPost("/api/auth/logout", async (HttpContext context) =>
-{
-    await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    return Results.NoContent();
 });
 
 // Paging endpoints
@@ -289,6 +322,7 @@ app.MapPut("/api/auth/last-read", async (
     return Results.Ok(Profile(user));
 }).RequireAuthorization();
 
+app.MapAuthEndpoints();
 app.MapReminderEndpoints();
 app.MapQuietHoursEndpoints();
 app.MapWeeklyCommitmentEndpoints();
@@ -307,17 +341,6 @@ static object Profile(User user) => new
     user.LastReadBook,
     user.LastReadChapter
 };
-
-static Task SignIn(HttpContext context, User user)
-{
-    var identity = new ClaimsIdentity(new[]
-    {
-        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new Claim(ClaimTypes.Email, user.Email)
-    }, CookieAuthenticationDefaults.AuthenticationScheme);
-    return context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-        new ClaimsPrincipal(identity), new AuthenticationProperties { IsPersistent = true });
-}
 
 static string? GetBibleId(string translation)
 {

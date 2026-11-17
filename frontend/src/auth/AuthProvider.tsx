@@ -168,15 +168,16 @@ export default function AuthProvider({
     })
   }
 
-  async function authenticate(
-    mode: 'login' | 'register',
-    email: string,
-    password: string
-  ) {
+  
+  async function authenticate(email: string, password: string) {
     const currentGeneration = ++generation.current
 
     return enqueue(async () => {
-      const response = await authRequest(mode, { email, password })
+      const response = await authRequest('login', {
+        email,
+        password,
+      })
+
       const authenticatedUser: User = await response.json()
 
       const initializedUser =
@@ -188,6 +189,37 @@ export default function AuthProvider({
       setError('')
     })
   }
+
+  async function demoLogin() {
+    const currentGeneration = ++generation.current
+
+    return enqueue(async () => {
+      const response = await authRequest('demo')
+      const authenticatedUser: User = await response.json()
+
+      const initializedUser =
+        await initializeUserTimeZone(authenticatedUser)
+
+      if (currentGeneration !== generation.current) return
+
+      setUser(initializedUser)
+      setError('')
+    })
+  }
+
+  async function register(email: string, password: string) {
+    await authRequest('register', {
+      email,
+      password,
+    })
+  }
+
+  async function resendVerification(email: string) {
+    await authRequest('resend-verification', {
+      email,
+    })
+  }
+
 
   async function logout() {
     const currentGeneration = ++generation.current
@@ -220,6 +252,9 @@ export default function AuthProvider({
         error,
         refresh,
         authenticate,
+        demoLogin,
+        register,
+        resendVerification,
         logout,
         updateUser,
       }}

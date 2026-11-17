@@ -15,4 +15,8 @@ public class User
     public int? LastReadChapter { get; set; }
 
     public string? TimeZoneId { get; set; }
+
+    public bool IsDemo { get; set; } = false;
+
+    public DateTime? DemoExpiresAt { get; set; }
 }

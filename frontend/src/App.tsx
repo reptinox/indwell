@@ -22,6 +22,7 @@ import FirstLetterRecall from './pages/FirstLetterRecall'
 import TestYourself from './pages/TestYourself'
 import MemorizationCategory from './pages/MemorizationCategory'
 import RequireAuth from './auth/RequireAuth'
+import VerifyEmail from './pages/VerifyEmail'
 
 function App() {
   return (
@@ -51,6 +52,7 @@ function App() {
 
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
       </Routes>
     </>
   )

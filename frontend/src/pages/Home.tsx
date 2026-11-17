@@ -1,6 +1,7 @@
 import '../App.css'
 import HomeCard from '../components/HomeCard'
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
 //images
@@ -12,7 +13,27 @@ import LineArtLeaves from '../assets/LineArtLeaves.png'
 import IndwellBannerLogoHomePage from '../assets/IndwellBannerLogoHomePage.png'
 
 function Home() {
-  const { user, loading } = useAuth()
+  const { user, loading, demoLogin } = useAuth()
+  const navigate = useNavigate()
+
+  const [demoLoading, setDemoLoading] = useState(false)
+  const [demoError, setDemoError] = useState('')
+
+  async function handleDemoLogin() {
+    if (demoLoading) return
+
+    setDemoLoading(true)
+    setDemoError('')
+
+    try {
+      await demoLogin()
+      navigate('/profile')
+    } catch {
+      setDemoError('Unable to start demo. Please try again.')
+    } finally {
+      setDemoLoading(false)
+    }
+  }
   return (
     <>
     <main className="home">
@@ -34,11 +55,39 @@ function Home() {
           </div>
 
           <div className="welcome-actions">
-            {!loading && (user ? <Link className="login-button" to="/profile">My Profile</Link> : <>
-              <Link className="signup-button" to="/signup">Sign Up</Link>
-              <Link className="login-button" to="/login">Log In</Link>
-            </>)}
+            {!loading && (
+              user ? (
+                <Link className="login-button" to="/profile">
+                  My Profile
+                </Link>
+              ) : (
+                <>
+                  <Link className="signup-button" to="/signup">
+                    Sign Up
+                  </Link>
+
+                  <Link className="login-button" to="/login">
+                    Log In
+                  </Link>
+
+                  <button
+                    type="button"
+                    className="demo-button"
+                    onClick={handleDemoLogin}
+                    disabled={demoLoading}
+                  >
+                    {demoLoading ? 'Starting Demo...' : 'Demo Account'}
+                  </button>
+                </>
+              )
+            )}
           </div>
+
+          {demoError && (
+            <p className="home-demo-error" role="alert">
+              {demoError}
+            </p>
+          )}
         </div>
     </section>
 

@@ -8,6 +8,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
     : DbContext(options)
 {
     public DbSet<User> Users { get; set; }
+    public DbSet<PendingRegistration> PendingRegistrations => Set<PendingRegistration>();
     public DbSet<ReminderPreferences> ReminderPreferences => Set<ReminderPreferences>();
     public DbSet<QuietHoursPreferences> QuietHoursPreferences => Set<QuietHoursPreferences>();
     public DbSet<WeeklyCommitment> WeeklyCommitments => Set<WeeklyCommitment>();
@@ -18,10 +19,29 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
     public DbSet<ScriptureCache> ScriptureCaches => Set<ScriptureCache>();
     public DbSet<MemorizationProgress> MemorizationProgresses => Set<MemorizationProgress>();
 
+    public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
+
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<User>().HasIndex(user => user.Email).IsUnique();
+        modelBuilder.Entity<EmailVerificationToken>(entity =>
+        {
+            entity.HasKey(t => t.Id);
+            entity.HasIndex(t => t.TokenHash).IsUnique();
+
+            entity.Property(t => t.TokenHash)
+                .HasMaxLength(64)
+                .IsRequired();
+
+            entity.Property(t => t.ExpiresAt).IsRequired();
+
+            entity.HasOne(t => t.PendingRegistration)
+                .WithMany(p => p.Tokens)
+                .HasForeignKey(t => t.PendingRegistrationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
         modelBuilder.Entity<ReminderPreferences>(entity =>
         {
             entity.HasKey(p => p.Id);
