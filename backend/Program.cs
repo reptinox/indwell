@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,10 @@ builder.Services.AddDbContext<IndwellDbContext>(options =>
         builder.Configuration.GetConnectionString("IndwellDatabase")
     )
 );
+
+builder.Services.AddDataProtection()
+    .SetApplicationName("Indwell")
+    .PersistKeysToDbContext<IndwellDbContext>();
 
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

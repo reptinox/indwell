@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using backend.Models;
 using Indwell.Models;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 
 namespace backend.Data;
 
 public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
-    : DbContext(options)
+    : DbContext(options), IDataProtectionKeyContext
 {
     public DbSet<User> Users { get; set; }
     public DbSet<PendingRegistration> PendingRegistrations => Set<PendingRegistration>();
@@ -18,8 +19,8 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
     public DbSet<SavedPassageFolder> SavedPassageFolders => Set<SavedPassageFolder>();
     public DbSet<ScriptureCache> ScriptureCaches => Set<ScriptureCache>();
     public DbSet<MemorizationProgress> MemorizationProgresses => Set<MemorizationProgress>();
-
     public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
