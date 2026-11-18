@@ -1,0 +1,519 @@
+/* ========================================
+   MAIN PAGE
+   ======================================== */
+
+.home {
+  width: 100%;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+}
+
+/* ========================================
+   WELCOME SECTION
+   ======================================== */
+
+.home-welcome {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+
+  gap: clamp(2rem, 5vw, 6rem);
+
+  padding: clamp(1.5rem, 4vh, 3rem) 2rem;
+}
+
+/* ========================================
+   LEFT SIDE
+   ======================================== */
+
+.welcome-brand {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-logo {
+  display: block;
+
+  width: min(50%, 42rem);
+  height: auto;
+
+  object-fit: contain;
+}
+
+/* ========================================
+   RIGHT SIDE
+   ======================================== */
+
+.welcome-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 1.5rem;
+}
+
+.welcome-mission {
+  max-width: 34rem;
+}
+
+.welcome-mission p {
+  margin: 0;
+
+  color: #173b35;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.4rem, 2vw, 2rem);
+  font-style: italic;
+  font-weight: 400;
+
+  line-height: 1.5;
+  text-align: left;
+
+  transition: text-shadow 0.4s ease;
+}
+
+.welcome-mission p:hover {
+  text-shadow: 0 0.2rem 0.5rem rgba(23, 59, 53, 0.2);
+}
+
+/* ========================================
+   MOBILE HOME PAGE
+   ======================================== */
+
+@media (max-width: 768px) {
+  .home {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1rem 1rem 2rem;
+  }
+
+  /* Welcome section */
+
+  .home-welcome {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem 0 1.5rem;
+  }
+
+  .welcome-brand {
+    width: 100%;
+  }
+
+  .welcome-logo {
+    width: min(75%, 20rem);
+    height: auto;
+  }
+
+  .welcome-right {
+    width: 100%;
+    align-items: center;
+    gap: 0;
+  }
+
+  .welcome-mission {
+    display: none;
+  }
+
+  .welcome-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Home cards */
+
+  .home-card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    width: 100%;
+  }
+
+  .home-card-grid > * {
+    min-width: 0;
+  }
+
+  .home .home-card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .home .home-card-grid > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+
+/* ========================================
+   SIGN UP / LOG IN
+   ======================================== */
+
+.welcome-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 1rem;
+}
+
+.welcome-actions a {
+  padding: 0.55rem 1.5rem;
+
+  border-radius: 0.75rem;
+
+  font-family: "IBM Plex Sans KR", sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+
+  text-decoration: none;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.welcome-actions a:hover {
+  transform: translateY(-3px);
+
+  box-shadow: 0 0.4rem 0.8rem rgba(23, 59, 53, 0.18);
+}
+
+.demo-button {
+  padding: 0.55rem 1.5rem;
+  border-radius: 0.75rem;
+
+  font-family: "IBM Plex Sans KR", sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+
+  background-color: #ece7dd;
+  color: #173b35;
+  border: 1px solid #173b35;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.demo-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(23, 59, 53, 0.18);
+  background-color: #ddd7cb;
+}
+
+.demo-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* Primary button */
+
+.signup-button {
+  background-color: #173b35;
+  color: #f5f1e8;
+}
+
+/* Secondary button */
+
+.login-button {
+  background-color: #f5f1e8;
+  color: #173b35;
+
+  border: 1px solid rgba(23, 59, 53, 0.2);
+}
+
+/* ========================================
+   HOME CARDS
+   ======================================== */
+
+.home-card-grid {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+/* ----- Individual Card ----- */
+
+.home-card {
+  min-width: 0;
+  min-height: 14rem;
+
+  padding: clamp(1.25rem, 2vw, 2rem);
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: #f5f1e8;
+
+  color: #173b35;
+
+  border: 1px solid rgba(23, 59, 53, 0.1);
+  border-radius: 1rem;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  box-shadow: 0 0.4rem 1.2rem rgba(23, 59, 53, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow: 0 0.7rem 1.5rem rgba(23, 59, 53, 0.25);
+}
+
+/* ----- Card Icon ----- */
+
+.home-card-icon {
+  width: 4.5rem;
+  height: 4.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 1.25rem;
+
+  background-color: #ece7dd;
+
+  border-radius: 50%;
+}
+
+.home-card-icon img {
+  width: 3.4rem;
+  height: 3.4rem;
+
+  object-fit: contain;
+}
+
+/* ----- Card Text ----- */
+
+.home-card h2 {
+  margin: 0 0 0.6rem;
+
+  color: #173b35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.home-card p {
+  margin: 0;
+
+  color: #6f806a;
+
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* ----- Card Arrow ----- */
+
+.home-card-arrow {
+  margin-top: auto;
+  align-self: flex-end;
+
+  padding-top: 1rem;
+
+  color: #173b35;
+
+  font-size: 2.2rem;
+  font-weight: 300;
+
+  line-height: 1;
+}
+
+/* ========================================
+   SCRIPTURE SECTION
+   ======================================== */
+
+.scripture-section {
+  width: 100%;
+
+  padding-top: clamp(4rem, 8vh, 7rem);
+  padding-bottom: 2rem;
+}
+
+/* ========================================
+   SCRIPTURE CARD
+   ======================================== */
+
+.scripture-section {
+  width: 100%;
+
+  /* Much less space between home cards and verse */
+  padding-top: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+.scripture-card {
+  position: relative;
+  overflow: hidden;
+
+  width: 100%;
+  min-height: 7rem;
+
+  display: flex;
+  align-items: center;
+
+  /* Less vertical padding */
+  padding: 1.25rem 2rem 1.25rem 4rem;
+
+  background-color: #f5f1e8;
+
+  border: 1px solid rgba(23, 59, 53, 0.1);
+  border-radius: 1rem;
+
+  box-shadow: 0 0.4rem 1.2rem rgba(23, 59, 53, 0.18);
+
+  transition: box-shadow 0.4s ease;
+}
+
+.scripture-card:hover {
+  box-shadow: 0 0.8rem 1.8rem rgba(23, 59, 53, 0.25);
+}
+
+.scripture-text {
+  position: relative;
+  z-index: 2;
+
+  /* Give the verse plenty of horizontal room */
+  max-width: 80%;
+  text-align: left;
+}
+
+.scripture-text blockquote {
+  margin: 0;
+
+  color: #173b35;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  font-style: italic;
+  font-weight: 400;
+
+  line-height: 1.2;
+
+  /* Keep the verse on one line */
+  white-space: nowrap;
+}
+
+.scripture-text p {
+  margin: 0.5rem 0 0;
+
+  color: #6f806a;
+
+  font-family: "IBM Plex Sans KR", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+
+  letter-spacing: 0.04rem;
+  text-align: left;
+}
+
+.scripture-leaves {
+  position: absolute;
+
+  right: -3rem;
+  bottom: -4.5rem;
+
+  width: clamp(25rem, 45vw, 50rem);
+  height: auto;
+
+  object-fit: contain;
+
+  opacity: 0.85;
+  transform: rotate(13deg);
+  transition: transform 0.6s ease;
+}
+
+.scripture-card:hover .scripture-leaves {
+  transform: rotate(15deg) scale(1.06);
+}
+
+/* ========================================
+   MOBILE SCRIPTURE CARD
+   ======================================== */
+
+@media (max-width: 768px) {
+  .scripture-section {
+    padding-top: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .scripture-card {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 8rem;
+
+    padding: 1.5rem;
+    border-radius: 1rem;
+  }
+
+  .scripture-text {
+    max-width: 100%;
+    width: 100%;
+    text-align: center;
+  }
+
+  .scripture-text blockquote {
+    font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+  }
+
+  .scripture-text {
+    position: relative;
+    z-index: 1;
+
+    max-width: 100%;
+    width: 100%;
+    text-align: center;
+  }
+
+  .scripture-text p {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .scripture-leaves {
+    position: absolute;
+
+    width: 30rem;
+    max-width: none;
+    height: auto;
+
+    top: 20%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+
+    transform: translate(-50%, -50%) rotate(13deg);
+
+    opacity: 0.13;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .scripture-card:hover .scripture-leaves {
+    transform: translate(-50%, -50%) rotate(13deg);
+  }
+}

@@ -245,3 +245,4 @@ C:\Users\Conner\Desktop\indwellCopy\backend\obj\Debug\net10.0\backend.pdb
 C:\Users\Conner\Desktop\indwellCopy\backend\obj\Debug\net10.0\backend.genruntimeconfig.cache
 C:\Users\Conner\Desktop\indwellCopy\backend\obj\Debug\net10.0\ref\backend.dll
 C:\Users\Conner\Desktop\indwell\backend\bin\Debug\net10.0\Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.dll
+C:\Users\Conner\Desktop\indwellCopy\backend\bin\Debug\net10.0\Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.dll

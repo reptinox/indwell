@@ -1,4 +1,3 @@
-import "./App.css";
 import { Routes, Route } from "react-router-dom";
 
 import Header from "./components/Header";
@@ -32,6 +31,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/find" element={<FindVerses />} />
+        <Route path="/find/:topic" element={<FindVerses />} />
         <Route path="/bible" element={<Bible />} />
 
         <Route element={<RequireAuth />}>
