@@ -167,7 +167,7 @@ public static class MemorizationEndpoints
                 2);
 
             var passed = accuracy >= 90;
-            
+
             if (progress.Status != "mastered")
             {
                 // Count passing tests on separate calendar days.

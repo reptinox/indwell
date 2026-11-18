@@ -1,5 +1,5 @@
 export function formatTimeZone(timeZoneId: string | null | undefined) {
-  if (!timeZoneId) return "Not set"
+  if (!timeZoneId) return "Not set";
 
   const labels: Record<string, string> = {
     "America/New_York": "Eastern Time (ET)",
@@ -9,7 +9,7 @@ export function formatTimeZone(timeZoneId: string | null | undefined) {
     "America/Los_Angeles": "Pacific Time (PT)",
     "America/Anchorage": "Alaska Time (AKT)",
     "Pacific/Honolulu": "Hawaii Time (HST)",
-  }
+  };
 
-  return labels[timeZoneId] ?? timeZoneId.replaceAll("_", " ")
+  return labels[timeZoneId] ?? timeZoneId.replaceAll("_", " ");
 }

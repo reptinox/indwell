@@ -1,64 +1,61 @@
-
-import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { bibleBooks } from '../data/BibleBooks'
-import type { SavedPassage } from '../components/SavedPassageList'
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { bibleBooks } from "../data/BibleBooks";
+import type { SavedPassage } from "../components/SavedPassageList";
 
 export default function MemorizationOptions() {
-  const { passageId } = useParams()
-  const navigate = useNavigate()
+  const { passageId } = useParams();
+  const navigate = useNavigate();
 
-  const [passage, setPassage] = useState<SavedPassage | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [passage, setPassage] = useState<SavedPassage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadPassage() {
       try {
-        const response = await fetch('/api/saved-passages', {
-          credentials: 'include',
-        })
+        const response = await fetch("/api/saved-passages", {
+          credentials: "include",
+        });
 
-        if (!response.ok) throw new Error()
+        if (!response.ok) throw new Error();
 
-        const passages: SavedPassage[] = await response.json()
-        const selected = passages.find(
-          item => item.id === Number(passageId)
-        )
+        const passages: SavedPassage[] = await response.json();
+        const selected = passages.find((item) => item.id === Number(passageId));
 
-        if (!selected) throw new Error()
+        if (!selected) throw new Error();
 
-        setPassage(selected)
+        setPassage(selected);
       } catch {
-        setError('Unable to load this passage.')
+        setError("Unable to load this passage.");
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     }
 
-    void loadPassage()
-  }, [passageId])
+    void loadPassage();
+  }, [passageId]);
 
   function formatReference(item: SavedPassage) {
-    const book = bibleBooks.find(book => book.id === item.book)
-    const name = book?.name ?? item.book
+    const book = bibleBooks.find((book) => book.id === item.book);
+    const name = book?.name ?? item.book;
 
     if (
       item.startChapter === item.endChapter &&
       item.startVerse === item.endVerse
     ) {
-      return `${name} ${item.startChapter}:${item.startVerse}`
+      return `${name} ${item.startChapter}:${item.startVerse}`;
     }
 
     if (item.startChapter === item.endChapter) {
-      return `${name} ${item.startChapter}:${item.startVerse}–${item.endVerse}`
+      return `${name} ${item.startChapter}:${item.startVerse}–${item.endVerse}`;
     }
 
-    return `${name} ${item.startChapter}:${item.startVerse}–${item.endChapter}:${item.endVerse}`
+    return `${name} ${item.startChapter}:${item.startVerse}–${item.endChapter}:${item.endVerse}`;
   }
 
-  if (loading) return <p>Loading passage...</p>
-  if (error || !passage) return <p>{error}</p>
+  if (loading) return <p>Loading passage...</p>;
+  if (error || !passage) return <p>{error}</p>;
 
   return (
     <main className="my-verses-page">
@@ -69,7 +66,7 @@ export default function MemorizationOptions() {
         <button
           type="button"
           className="saved-verses-back"
-          onClick={() => navigate('/memorization')}
+          onClick={() => navigate("/memorization")}
         >
           ← Back to Memorization
         </button>
@@ -101,5 +98,5 @@ export default function MemorizationOptions() {
         </div>
       </div>
     </main>
-  )
+  );
 }

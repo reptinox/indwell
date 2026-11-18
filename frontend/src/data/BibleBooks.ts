@@ -1,8 +1,8 @@
 export interface BibleBook {
-  name: string
-  id: string
-  chapters: number
-  testament: "Old" | "New"
+  name: string;
+  id: string;
+  chapters: number;
+  testament: "Old" | "New";
 }
 
 export const bibleBooks: BibleBook[] = [
@@ -74,5 +74,5 @@ export const bibleBooks: BibleBook[] = [
   { name: "2 John", id: "2JN", chapters: 1, testament: "New" },
   { name: "3 John", id: "3JN", chapters: 1, testament: "New" },
   { name: "Jude", id: "JUD", chapters: 1, testament: "New" },
-  { name: "Revelation", id: "REV", chapters: 22, testament: "New" }
-]
+  { name: "Revelation", id: "REV", chapters: 22, testament: "New" },
+];

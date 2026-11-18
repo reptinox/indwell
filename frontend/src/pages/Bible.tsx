@@ -1,583 +1,561 @@
-import { useEffect, useRef, useState } from 'react'
-import { useAuth } from '../auth/AuthContext'
-import { saveLastReadPassage } from '../services/lastReadService'
-import { bibleBooks, type BibleBook } from '../data/BibleBooks'
-import SavePassageDialog from '../components/SavePassageDialog'
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { saveLastReadPassage } from "../services/lastReadService";
+import { bibleBooks, type BibleBook } from "../data/BibleBooks";
+import SavePassageDialog from "../components/SavePassageDialog";
 
 function Bible() {
-  const [selectedBook, setSelectedBook] = useState<BibleBook | null>(null)
-  const [selectedChapter, setSelectedChapter] = useState<number | null>(null)
-  const [displayedBook, setDisplayedBook] = useState<BibleBook | null>(null)
-  const [displayedChapter, setDisplayedChapter] = useState<number | null>(null)
-  const [passage, setPassage] = useState("")
-  const [selectedVerses, setSelectedVerses] = useState<number[]>([])
-  const [showSaveDialog, setShowSaveDialog] = useState(false)
-  const [mobileSelectorOpen, setMobileSelectorOpen] = useState(false)
-  const passageTextRef = useRef<HTMLDivElement>(null)
-  const passageRef = useRef<HTMLHeadingElement>(null)
-  const { user, loading: authLoading, updateUser } = useAuth()
-  const preferredTranslation = user?.preferredTranslation ?? "NIV"
-  const [chapterLoading, setChapterLoading] = useState(false)
-  const [chapterError, setChapterError] = useState("")
-  const restoredKey = useRef<string | null>(null)
-  const requestId = useRef(0)
+  const [selectedBook, setSelectedBook] = useState<BibleBook | null>(null);
+  const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
+  const [displayedBook, setDisplayedBook] = useState<BibleBook | null>(null);
+  const [displayedChapter, setDisplayedChapter] = useState<number | null>(null);
+  const [passage, setPassage] = useState("");
+  const [selectedVerses, setSelectedVerses] = useState<number[]>([]);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [mobileSelectorOpen, setMobileSelectorOpen] = useState(false);
+  const passageTextRef = useRef<HTMLDivElement>(null);
+  const passageRef = useRef<HTMLHeadingElement>(null);
+  const { user, loading: authLoading, updateUser } = useAuth();
+  const preferredTranslation = user?.preferredTranslation ?? "NIV";
+  const [chapterLoading, setChapterLoading] = useState(false);
+  const [chapterError, setChapterError] = useState("");
+  const restoredKey = useRef<string | null>(null);
+  const requestId = useRef(0);
 
-  const oldTestament = bibleBooks.filter(
-    (book) => book.testament === "Old"
-  )
+  const oldTestament = bibleBooks.filter((book) => book.testament === "Old");
 
-  const newTestament = bibleBooks.filter(
-    (book) => book.testament === "New"
-  )
+  const newTestament = bibleBooks.filter((book) => book.testament === "New");
 
   async function loadChapter(
     book: BibleBook,
     chapter: number,
     savePosition = true,
-    scrollToPassage = true
-    ) {
-    const currentRequest = ++requestId.current
-    const chapterId = `${book.id}.${chapter}`
+    scrollToPassage = true,
+  ) {
+    const currentRequest = ++requestId.current;
+    const chapterId = `${book.id}.${chapter}`;
 
-    setChapterLoading(true)
-    setChapterError("")
+    setChapterLoading(true);
+    setChapterError("");
 
     try {
-        const response = await fetch(
-        `/api/bible/chapter?chapterId=${encodeURIComponent(chapterId)}&translation=${encodeURIComponent(preferredTranslation)}`
-        )
+      const response = await fetch(
+        `/api/bible/chapter?chapterId=${encodeURIComponent(chapterId)}&translation=${encodeURIComponent(preferredTranslation)}`,
+      );
 
-        if (!response.ok) {
-        throw new Error("Unable to load Bible chapter.")
-        }
+      if (!response.ok) {
+        throw new Error("Unable to load Bible chapter.");
+      }
 
-        const data = await response.json()
+      const data = await response.json();
 
-        // Ignore an outdated request
-        if (currentRequest !== requestId.current) return
+      // Ignore an outdated request
+      if (currentRequest !== requestId.current) return;
 
-        setPassage(data.data.content)
-        setSelectedVerses([])
-        setDisplayedBook(book)
-        setDisplayedChapter(chapter)
-        setSelectedBook(book)
-        setSelectedChapter(chapter)
+      setPassage(data.data.content);
+      setSelectedVerses([]);
+      setDisplayedBook(book);
+      setDisplayedChapter(chapter);
+      setSelectedBook(book);
+      setSelectedChapter(chapter);
 
-        if (savePosition) {
+      if (savePosition) {
         try {
-            const updatedUser = await saveLastReadPassage(book.id, chapter)
+          const updatedUser = await saveLastReadPassage(book.id, chapter);
 
-            if (currentRequest === requestId.current) {
-            updateUser(updatedUser)
-            }
+          if (currentRequest === requestId.current) {
+            updateUser(updatedUser);
+          }
         } catch {
-            console.error("Unable to save reading position.")
+          console.error("Unable to save reading position.");
         }
-        }
+      }
 
-        if (scrollToPassage) {
+      if (scrollToPassage) {
         setTimeout(() => {
-            passageRef.current?.scrollIntoView({
+          passageRef.current?.scrollIntoView({
             behavior: "smooth",
-            block: "start"
-            })
-        }, 0)
-        }
+            block: "start",
+          });
+        }, 0);
+      }
     } catch {
-        if (currentRequest === requestId.current) {
-        setChapterError("Unable to load this chapter. Please try again.")
-        }
+      if (currentRequest === requestId.current) {
+        setChapterError("Unable to load this chapter. Please try again.");
+      }
     } finally {
-        if (currentRequest === requestId.current) {
-        setChapterLoading(false)
-        }
+      if (currentRequest === requestId.current) {
+        setChapterLoading(false);
+      }
     }
-    }
+  }
 
   useEffect(() => {
-    if (authLoading || !user) return
+    if (authLoading || !user) return;
 
-    const key = `${user.id}:${preferredTranslation}`
+    const key = `${user.id}:${preferredTranslation}`;
 
-    if (restoredKey.current === key) return
+    if (restoredKey.current === key) return;
 
-    restoredKey.current = key
+    restoredKey.current = key;
 
-    if (!user.lastReadBook || !user.lastReadChapter) return
+    if (!user.lastReadBook || !user.lastReadChapter) return;
 
-    const book = bibleBooks.find(
-        (book) => book.id === user.lastReadBook
-    )
+    const book = bibleBooks.find((book) => book.id === user.lastReadBook);
 
-    if (!book) return
+    if (!book) return;
 
-    void loadChapter(book, user.lastReadChapter, false, false)
-  }, [authLoading, user, preferredTranslation])
+    void loadChapter(book, user.lastReadChapter, false, false);
+  }, [authLoading, user, preferredTranslation]);
 
-  function getClickedVerse(event: React.MouseEvent<HTMLDivElement>): number | null {
-    const container = passageTextRef.current
-    if (!container) return null
+  function getClickedVerse(
+    event: React.MouseEvent<HTMLDivElement>,
+  ): number | null {
+    const container = passageTextRef.current;
+    if (!container) return null;
 
     const markers = Array.from(
-        container.querySelectorAll<HTMLElement>('[data-sid][data-number]')
-    )
+      container.querySelectorAll<HTMLElement>("[data-sid][data-number]"),
+    );
 
-    const target = event.target as HTMLElement
+    const target = event.target as HTMLElement;
 
     // Clicking directly on a verse number.
-    const directMarker = target.closest<HTMLElement>('[data-sid][data-number]')
+    const directMarker = target.closest<HTMLElement>("[data-sid][data-number]");
 
     if (directMarker) {
-        return Number(directMarker.dataset.number)
+      return Number(directMarker.dataset.number);
     }
 
     // Find the exact text position underneath the mouse.
-    const range = document.caretRangeFromPoint(event.clientX, event.clientY)
-    if (!range || !container.contains(range.startContainer)) return null
+    const range = document.caretRangeFromPoint(event.clientX, event.clientY);
+    if (!range || !container.contains(range.startContainer)) return null;
 
-    let clickedVerse: number | null = null
+    let clickedVerse: number | null = null;
 
     for (const marker of markers) {
-        const markerRange = document.createRange()
-        markerRange.selectNode(marker)
+      const markerRange = document.createRange();
+      markerRange.selectNode(marker);
 
-        if (
-        markerRange.compareBoundaryPoints(
-            Range.END_TO_START,
-            range
-        ) <= 0
-        ) {
-        clickedVerse = Number(marker.dataset.number)
-        } else {
-        break
-        }
+      if (markerRange.compareBoundaryPoints(Range.END_TO_START, range) <= 0) {
+        clickedVerse = Number(marker.dataset.number);
+      } else {
+        break;
+      }
     }
 
-    return clickedVerse
+    return clickedVerse;
   }
 
   function selectVerse(verseNumber: number) {
-    setSelectedVerses(current => {
-        if (current.length === 0) {
-        return [verseNumber]
-        }
+    setSelectedVerses((current) => {
+      if (current.length === 0) {
+        return [verseNumber];
+      }
 
-        const start = Math.min(...current)
-        const end = Math.max(...current)
+      const start = Math.min(...current);
+      const end = Math.max(...current);
 
-        // Clicking the only selected verse clears everything.
-        if (start === end && verseNumber === start) {
-        return []
-        }
+      // Clicking the only selected verse clears everything.
+      if (start === end && verseNumber === start) {
+        return [];
+      }
 
-        // Clicking the top endpoint leaves only the bottom.
-        if (verseNumber === start) {
-        return [end]
-        }
+      // Clicking the top endpoint leaves only the bottom.
+      if (verseNumber === start) {
+        return [end];
+      }
 
-        // Clicking the bottom endpoint leaves only the top.
-        if (verseNumber === end) {
-        return [start]
-        }
+      // Clicking the bottom endpoint leaves only the top.
+      if (verseNumber === end) {
+        return [start];
+      }
 
-        let from: number
-        let to: number
+      let from: number;
+      let to: number;
 
-        if (verseNumber < start) {
+      if (verseNumber < start) {
         // Extend the selection upward, keeping the bottom.
-        from = verseNumber
-        to = end
-        } else {
+        from = verseNumber;
+        to = end;
+      } else {
         // Adjust the bottom endpoint, keeping the top.
-        from = start
-        to = verseNumber
-        }
+        from = start;
+        to = verseNumber;
+      }
 
-        return Array.from(
-        { length: to - from + 1 },
-        (_, index) => from + index
-        )
-    })
+      return Array.from({ length: to - from + 1 }, (_, index) => from + index);
+    });
   }
 
   useEffect(() => {
-    const container = passageTextRef.current
+    const container = passageTextRef.current;
 
-    CSS.highlights.delete('selected-bible-verses')
+    CSS.highlights.delete("selected-bible-verses");
 
-    if (!container || selectedVerses.length === 0) return
-    if (!('Highlight' in window) || !CSS.highlights) return
+    if (!container || selectedVerses.length === 0) return;
+    if (!("Highlight" in window) || !CSS.highlights) return;
 
     const markers = Array.from(
-        container.querySelectorAll<HTMLElement>('[data-sid][data-number]')
-    )
+      container.querySelectorAll<HTMLElement>("[data-sid][data-number]"),
+    );
 
-    if (markers.length === 0) return
+    if (markers.length === 0) return;
 
-    const firstVerse = Math.min(...selectedVerses)
-    const lastVerse = Math.max(...selectedVerses)
+    const firstVerse = Math.min(...selectedVerses);
+    const lastVerse = Math.max(...selectedVerses);
 
     const startIndex = markers.findIndex(
-        marker => Number(marker.dataset.number) === firstVerse
-    )
+      (marker) => Number(marker.dataset.number) === firstVerse,
+    );
 
     const endIndex = markers.findIndex(
-        marker => Number(marker.dataset.number) === lastVerse
-    )
+      (marker) => Number(marker.dataset.number) === lastVerse,
+    );
 
-    if (startIndex === -1 || endIndex === -1) return
+    if (startIndex === -1 || endIndex === -1) return;
 
-    const range = document.createRange()
+    const range = document.createRange();
 
     // Start at the first selected verse number.
-    range.setStartBefore(markers[startIndex])
+    range.setStartBefore(markers[startIndex]);
 
     // End just before the next verse, or at the end of the chapter.
     if (endIndex + 1 < markers.length) {
-        range.setEndBefore(markers[endIndex + 1])
+      range.setEndBefore(markers[endIndex + 1]);
     } else {
-        range.setEnd(container, container.childNodes.length)
+      range.setEnd(container, container.childNodes.length);
     }
 
     const headings = Array.from(
-    container.querySelectorAll<HTMLElement>('p.s1')
-    )
+      container.querySelectorAll<HTMLElement>("p.s1"),
+    );
 
-    const ranges: Range[] = []
-    let startNode = range.startContainer
-    let startOffset = range.startOffset
+    const ranges: Range[] = [];
+    let startNode = range.startContainer;
+    let startOffset = range.startOffset;
 
     for (const heading of headings) {
-    const headingStart = document.createRange()
-    headingStart.setStartBefore(heading)
-    headingStart.collapse(true)
+      const headingStart = document.createRange();
+      headingStart.setStartBefore(heading);
+      headingStart.collapse(true);
 
-    const headingEnd = document.createRange()
-    headingEnd.setStartAfter(heading)
-    headingEnd.collapse(true)
+      const headingEnd = document.createRange();
+      headingEnd.setStartAfter(heading);
+      headingEnd.collapse(true);
 
-    // Skip headings outside the selected range.
-    if (
+      // Skip headings outside the selected range.
+      if (
         range.comparePoint(heading, 0) === -1 ||
         range.comparePoint(heading, heading.childNodes.length) === 1
-    ) {
-        continue
-    }
+      ) {
+        continue;
+      }
 
-    // Highlight the text before this heading.
-    const beforeHeading = document.createRange()
-    beforeHeading.setStart(startNode, startOffset)
-    beforeHeading.setEndBefore(heading)
+      // Highlight the text before this heading.
+      const beforeHeading = document.createRange();
+      beforeHeading.setStart(startNode, startOffset);
+      beforeHeading.setEndBefore(heading);
 
-    if (!beforeHeading.collapsed) {
-        ranges.push(beforeHeading)
-    }
+      if (!beforeHeading.collapsed) {
+        ranges.push(beforeHeading);
+      }
 
-    // Continue after the heading.
-    startNode = headingEnd.startContainer
-    startOffset = headingEnd.startOffset
+      // Continue after the heading.
+      startNode = headingEnd.startContainer;
+      startOffset = headingEnd.startOffset;
     }
 
     // Highlight the remaining Scripture text.
-    const remaining = document.createRange()
-    remaining.setStart(startNode, startOffset)
-    remaining.setEnd(range.endContainer, range.endOffset)
+    const remaining = document.createRange();
+    remaining.setStart(startNode, startOffset);
+    remaining.setEnd(range.endContainer, range.endOffset);
 
     if (!remaining.collapsed) {
-    ranges.push(remaining)
+      ranges.push(remaining);
     }
 
-    const highlight = new Highlight(...ranges)
-    CSS.highlights.set('selected-bible-verses', highlight)
+    const highlight = new Highlight(...ranges);
+    CSS.highlights.set("selected-bible-verses", highlight);
 
     return () => {
-        CSS.highlights.delete('selected-bible-verses')
-    }
-  }, [selectedVerses, passage])
+      CSS.highlights.delete("selected-bible-verses");
+    };
+  }, [selectedVerses, passage]);
 
   function changeChapter(direction: "previous" | "next") {
-    if (!displayedBook || !displayedChapter) return
+    if (!displayedBook || !displayedChapter) return;
 
     const bookIndex = bibleBooks.findIndex(
-        (book) => book.id === displayedBook.id
-    )
+      (book) => book.id === displayedBook.id,
+    );
 
     // Previous chapter
     if (direction === "previous") {
-        if (displayedChapter > 1) {
-        const newChapter = displayedChapter - 1
+      if (displayedChapter > 1) {
+        const newChapter = displayedChapter - 1;
 
-        setSelectedBook(displayedBook)
-        setSelectedChapter(newChapter)
-        loadChapter(displayedBook, newChapter)
-        } else if (bookIndex > 0) {
-        const previousBook = bibleBooks[bookIndex - 1]
-        const newChapter = previousBook.chapters
+        setSelectedBook(displayedBook);
+        setSelectedChapter(newChapter);
+        loadChapter(displayedBook, newChapter);
+      } else if (bookIndex > 0) {
+        const previousBook = bibleBooks[bookIndex - 1];
+        const newChapter = previousBook.chapters;
 
-        setSelectedBook(previousBook)
-        setSelectedChapter(newChapter)
-        loadChapter(previousBook, newChapter)
-        }
+        setSelectedBook(previousBook);
+        setSelectedChapter(newChapter);
+        loadChapter(previousBook, newChapter);
+      }
     }
 
     // Next chapter
     if (direction === "next") {
-        if (displayedChapter < displayedBook.chapters) {
-        const newChapter = displayedChapter + 1
+      if (displayedChapter < displayedBook.chapters) {
+        const newChapter = displayedChapter + 1;
 
-        setSelectedBook(displayedBook)
-        setSelectedChapter(newChapter)
-        loadChapter(displayedBook, newChapter)
-        } else if (bookIndex < bibleBooks.length - 1) {
-        const nextBook = bibleBooks[bookIndex + 1]
+        setSelectedBook(displayedBook);
+        setSelectedChapter(newChapter);
+        loadChapter(displayedBook, newChapter);
+      } else if (bookIndex < bibleBooks.length - 1) {
+        const nextBook = bibleBooks[bookIndex + 1];
 
-        setSelectedBook(nextBook)
-        setSelectedChapter(1)
-        loadChapter(nextBook, 1)
-        }
+        setSelectedBook(nextBook);
+        setSelectedChapter(1);
+        loadChapter(nextBook, 1);
+      }
     }
-    }
+  }
 
   return (
     <main className="bible-page">
-        <div className="bible-mobile-header">
-            <button
-                type="button"
-                className="bible-mobile-selector-button"
-                onClick={() => setMobileSelectorOpen(open => !open)}
-                aria-expanded={mobileSelectorOpen}
-                aria-controls="bible-book-selector"
-            >
-                {displayedBook && displayedChapter
-                ? `${displayedBook.name} ${displayedChapter}`
-                : 'Select Passage'}
-                <svg
-                    className={`bible-mobile-chevron ${mobileSelectorOpen ? 'open' : ''}`}
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                    >
-                    <path d="m6 9 6 6 6-6" />
-                </svg>
-            </button>
-
-            <span className="bible-mobile-translation">
-                {preferredTranslation}
-            </span>
-        </div>
-
-
-        {chapterLoading && (
-          <p role="status">Loading chapter...</p>
-        )}
-
-        {chapterError && (
-          <p role="alert">{chapterError}</p>
-        )}
-
-        <div
-        className={`bible-reader ${
-            displayedBook && displayedChapter ? "passage-open" : ""
-        }`}
+      <div className="bible-mobile-header">
+        <button
+          type="button"
+          className="bible-mobile-selector-button"
+          onClick={() => setMobileSelectorOpen((open) => !open)}
+          aria-expanded={mobileSelectorOpen}
+          aria-controls="bible-book-selector"
         >
-      <section
-        id="bible-book-selector"
-        className={`bible-selector ${
-            mobileSelectorOpen ? 'mobile-open' : ''
+          {displayedBook && displayedChapter
+            ? `${displayedBook.name} ${displayedChapter}`
+            : "Select Passage"}
+          <svg
+            className={`bible-mobile-chevron ${mobileSelectorOpen ? "open" : ""}`}
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <span className="bible-mobile-translation">{preferredTranslation}</span>
+      </div>
+
+      {chapterLoading && <p role="status">Loading chapter...</p>}
+
+      {chapterError && <p role="alert">{chapterError}</p>}
+
+      <div
+        className={`bible-reader ${
+          displayedBook && displayedChapter ? "passage-open" : ""
         }`}
       >
-        <div
-            className={`bible-selector-slider ${
-            selectedBook ? "show-chapters" : ""
-            }`}
+        <section
+          id="bible-book-selector"
+          className={`bible-selector ${
+            mobileSelectorOpen ? "mobile-open" : ""
+          }`}
         >
-
+          <div
+            className={`bible-selector-slider ${
+              selectedBook ? "show-chapters" : ""
+            }`}
+          >
             {/* Book Selection */}
             <div className="book-selection">
-            <div className="testament-section">
+              <div className="testament-section">
                 <h2>Old Testament</h2>
 
                 <div className="book-grid">
-                {oldTestament.map((book) => (
+                  {oldTestament.map((book) => (
                     <button
-                    key={book.id}
-                    type="button"
-                    onClick={() => setSelectedBook(book)}
+                      key={book.id}
+                      type="button"
+                      onClick={() => setSelectedBook(book)}
                     >
-                    {book.name}
+                      {book.name}
                     </button>
-                ))}
+                  ))}
                 </div>
-            </div>
+              </div>
 
-            <div className="testament-section">
+              <div className="testament-section">
                 <h2>New Testament</h2>
 
                 <div className="book-grid">
-                {newTestament.map((book) => (
+                  {newTestament.map((book) => (
                     <button
-                    key={book.id}
-                    type="button"
-                    onClick={() => setSelectedBook(book)}
+                      key={book.id}
+                      type="button"
+                      onClick={() => setSelectedBook(book)}
                     >
-                    {book.name}
+                      {book.name}
                     </button>
-                ))}
+                  ))}
                 </div>
+              </div>
             </div>
-            </div>
-
 
             {/* Chapter Selection */}
             <div className="chapter-selection">
-            {selectedBook && (
+              {selectedBook && (
                 <>
-                <button
+                  <button
                     className="chapter-back"
                     type="button"
                     onClick={() => {
-                        setSelectedBook(null)
-                        setSelectedChapter(null)
+                      setSelectedBook(null);
+                      setSelectedChapter(null);
                     }}
                     aria-label="Back to books"
-                >
+                  >
                     ←
-                </button>
+                  </button>
 
-                <h1>{selectedBook.name}</h1>
+                  <h1>{selectedBook.name}</h1>
 
-                <div className="chapter-grid">
+                  <div className="chapter-grid">
                     {Array.from(
-                    { length: selectedBook.chapters },
-                    (_, index) => index + 1
+                      { length: selectedBook.chapters },
+                      (_, index) => index + 1,
                     ).map((chapter) => (
-                    <button
+                      <button
                         key={chapter}
                         type="button"
-                        className={selectedChapter === chapter ? "selected" : ""}
+                        className={
+                          selectedChapter === chapter ? "selected" : ""
+                        }
                         onClick={() => {
-                            setSelectedChapter(chapter)
-                            setMobileSelectorOpen(false)
-                            void loadChapter(selectedBook, chapter)
+                          setSelectedChapter(chapter);
+                          setMobileSelectorOpen(false);
+                          void loadChapter(selectedBook, chapter);
                         }}
-                        >
+                      >
                         {chapter}
-                    </button>
+                      </button>
                     ))}
-                </div>
+                  </div>
                 </>
-            )}
+              )}
             </div>
-        </div>
-      </section>
-      {displayedBook && displayedChapter && (
-        <section className="bible-passage">
-        <div className="bible-passage-heading">
-          <h1 ref={passageRef}>
-            {displayedBook.name} {displayedChapter}
-          </h1>
-          <span>{preferredTranslation}</span>
-        </div>
+          </div>
+        </section>
+        {displayedBook && displayedChapter && (
+          <section className="bible-passage">
+            <div className="bible-passage-heading">
+              <h1 ref={passageRef}>
+                {displayedBook.name} {displayedChapter}
+              </h1>
+              <span>{preferredTranslation}</span>
+            </div>
 
-        <div
-            ref={passageTextRef}
-            className="passage-text"
-            dangerouslySetInnerHTML={{ __html: passage }}
-            onClick={event => {
-                const verseNumber = getClickedVerse(event)
+            <div
+              ref={passageTextRef}
+              className="passage-text"
+              dangerouslySetInnerHTML={{ __html: passage }}
+              onClick={(event) => {
+                const verseNumber = getClickedVerse(event);
 
                 if (verseNumber !== null) {
-                selectVerse(verseNumber)
+                  selectVerse(verseNumber);
                 }
-            }}
-        />
+              }}
+            />
 
-        <div className="chapter-navigation">
-            <button
+            <div className="chapter-navigation">
+              <button
                 type="button"
                 onClick={() => changeChapter("previous")}
                 disabled={
-                displayedBook.id === bibleBooks[0].id &&
-                displayedChapter === 1
+                  displayedBook.id === bibleBooks[0].id &&
+                  displayedChapter === 1
                 }
-            >
+              >
                 ← Previous
-            </button>
+              </button>
 
-            <button
+              <button
                 type="button"
                 onClick={() => changeChapter("next")}
                 disabled={
-                displayedBook.id === bibleBooks[bibleBooks.length - 1].id &&
-                displayedChapter === displayedBook.chapters
+                  displayedBook.id === bibleBooks[bibleBooks.length - 1].id &&
+                  displayedChapter === displayedBook.chapters
                 }
-            >
+              >
                 Next →
-            </button>
-        </div>
-        </section>
-    )}
+              </button>
+            </div>
+          </section>
+        )}
+      </div>
 
-    </div>
-
-    {selectedVerses.length > 0 && displayedBook && displayedChapter && (
+      {selectedVerses.length > 0 && displayedBook && displayedChapter && (
         <div className="bible-selection-bar">
-            <div className="bible-selection-bar-content">
+          <div className="bible-selection-bar-content">
             <span>
-                {displayedBook.name} {displayedChapter}:
-                {Math.min(...selectedVerses)}
-                {selectedVerses.length > 1
+              {displayedBook.name} {displayedChapter}:
+              {Math.min(...selectedVerses)}
+              {selectedVerses.length > 1
                 ? `–${Math.max(...selectedVerses)}`
-                : ''}
+                : ""}
             </span>
 
             <button
-                type="button"
-                className="bible-selection-save"
-                onClick={() => setShowSaveDialog(true)}
-                >
-                Add to My Verses
+              type="button"
+              className="bible-selection-save"
+              onClick={() => setShowSaveDialog(true)}
+            >
+              Add to My Verses
             </button>
 
             <button
-                type="button"
-                className="bible-selection-clear"
-                onClick={() => setSelectedVerses([])}
-                aria-label="Clear selection"
+              type="button"
+              className="bible-selection-clear"
+              onClick={() => setSelectedVerses([])}
+              aria-label="Clear selection"
             >
-                ×
+              ×
             </button>
-            </div>
+          </div>
         </div>
-    )}
+      )}
 
-    {showSaveDialog &&
+      {showSaveDialog &&
         selectedVerses.length > 0 &&
         displayedBook &&
         displayedChapter && (
-            <SavePassageDialog
+          <SavePassageDialog
             verseId={`${displayedBook.id}.${displayedChapter}.${Math.min(...selectedVerses)}`}
             endVerse={Math.max(...selectedVerses)}
             reference={`${displayedBook.name} ${displayedChapter}:${Math.min(...selectedVerses)}${
-                selectedVerses.length > 1
-                ? `–${Math.max(...selectedVerses)}`
-                : ''
+              selectedVerses.length > 1 ? `–${Math.max(...selectedVerses)}` : ""
             }`}
             translation={preferredTranslation}
             onClose={() => setShowSaveDialog(false)}
             onSaved={() => {
-                setSelectedVerses([])
+              setSelectedVerses([]);
             }}
-            />
+          />
         )}
     </main>
-  )
+  );
 }
 
-export default Bible
+export default Bible;

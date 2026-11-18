@@ -1,104 +1,96 @@
-
-import { useEffect, useState } from "react"
-import { useAuth } from "../auth/AuthContext"
-import { formatTimeZone } from "../utils/timeZones"
-import {
-  getTimeZone,
-  saveTimeZone,
-} from "../services/timeZoneService"
+import { useEffect, useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import { formatTimeZone } from "../utils/timeZones";
+import { getTimeZone, saveTimeZone } from "../services/timeZoneService";
 
 type TimeZoneSettingsProps = {
-  onBack: () => void
-}
+  onBack: () => void;
+};
 
 const timeZones = Array.from(
-  new Set(["UTC", ...Intl.supportedValuesOf("timeZone")])
+  new Set(["UTC", ...Intl.supportedValuesOf("timeZone")]),
 ).map((zone) => ({
   value: zone,
   label: formatTimeZone(zone),
-}))
+}));
 
 function TimeZoneSettings({ onBack }: TimeZoneSettingsProps) {
-  const { user, updateUser } = useAuth()
-  const [savedTimeZone, setSavedTimeZone] = useState("")
-  const [selectedTimeZone, setSelectedTimeZone] = useState("")
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
+  const { user, updateUser } = useAuth();
+  const [savedTimeZone, setSavedTimeZone] = useState("");
+  const [selectedTimeZone, setSelectedTimeZone] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
 
     async function loadTimeZone() {
       try {
-        const preferences = await getTimeZone()
+        const preferences = await getTimeZone();
 
         if (!cancelled) {
-          const timeZoneId = preferences.timeZoneId ?? ""
-          setSavedTimeZone(timeZoneId)
-          setSelectedTimeZone(timeZoneId)
+          const timeZoneId = preferences.timeZoneId ?? "";
+          setSavedTimeZone(timeZoneId);
+          setSelectedTimeZone(timeZoneId);
         }
       } catch {
         if (!cancelled) {
-          setError("Unable to load your time zone.")
+          setError("Unable to load your time zone.");
         }
       } finally {
         if (!cancelled) {
-          setLoading(false)
+          setLoading(false);
         }
       }
     }
 
-    void loadTimeZone()
+    void loadTimeZone();
 
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
   async function handleSave() {
-    if (!selectedTimeZone || saving) return
+    if (!selectedTimeZone || saving) return;
 
-    setSaving(true)
-    setError("")
-    setMessage("")
+    setSaving(true);
+    setError("");
+    setMessage("");
 
     try {
-      const updated = await saveTimeZone(selectedTimeZone)
-      setSavedTimeZone(updated.timeZoneId ?? "")
+      const updated = await saveTimeZone(selectedTimeZone);
+      setSavedTimeZone(updated.timeZoneId ?? "");
       if (user) {
-      updateUser({
-        ...user,
-        timeZoneId: updated.timeZoneId
-      })
+        updateUser({
+          ...user,
+          timeZoneId: updated.timeZoneId,
+        });
       }
-      setMessage("Time zone saved successfully.")
+      setMessage("Time zone saved successfully.");
     } catch {
-      setError("Unable to save your time zone.")
+      setError("Unable to save your time zone.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
-  const availableTimeZones = savedTimeZone &&
-    !timeZones.some((zone) => zone.value === savedTimeZone)
-    ? [
-        { value: savedTimeZone, label: formatTimeZone(savedTimeZone) },
-        ...timeZones,
+  const availableTimeZones =
+    savedTimeZone && !timeZones.some((zone) => zone.value === savedTimeZone)
+      ? [
+          { value: savedTimeZone, label: formatTimeZone(savedTimeZone) },
+          ...timeZones,
         ]
-    : timeZones
+      : timeZones;
 
   return (
     <>
       <h1>Time Zone</h1>
 
       <div className="profile-detail-card">
-        <button
-          className="profile-back"
-          type="button"
-          onClick={onBack}
-        >
+        <button className="profile-back" type="button" onClick={onBack}>
           ←
         </button>
 
@@ -108,8 +100,8 @@ function TimeZoneSettings({ onBack }: TimeZoneSettingsProps) {
           value={selectedTimeZone}
           disabled={loading || saving}
           onChange={(event) => {
-            setSelectedTimeZone(event.target.value)
-            setMessage("")
+            setSelectedTimeZone(event.target.value);
+            setMessage("");
           }}
         >
           <option value="" disabled>
@@ -118,12 +110,16 @@ function TimeZoneSettings({ onBack }: TimeZoneSettingsProps) {
 
           {availableTimeZones.map((zone) => (
             <option key={zone.value} value={zone.value}>
-                {zone.label}
+              {zone.label}
             </option>
           ))}
         </select>
 
-        {error && <p className="profile-feedback" role="alert">{error}</p>}
+        {error && (
+          <p className="profile-feedback" role="alert">
+            {error}
+          </p>
+        )}
         {message && <p className="profile-feedback">{message}</p>}
 
         <button
@@ -139,10 +135,9 @@ function TimeZoneSettings({ onBack }: TimeZoneSettingsProps) {
         >
           {saving ? "Saving..." : "Save"}
         </button>
-
       </div>
     </>
-  )
+  );
 }
 
-export default TimeZoneSettings
+export default TimeZoneSettings;

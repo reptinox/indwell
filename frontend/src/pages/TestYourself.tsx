@@ -1,167 +1,159 @@
-
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
-import { bibleBooks } from '../data/BibleBooks'
-import type { SavedPassage } from '../components/SavedPassageList'
+import { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { bibleBooks } from "../data/BibleBooks";
+import type { SavedPassage } from "../components/SavedPassageList";
 
 export default function TestYourself() {
-  const { passageId } = useParams()
-  const navigate = useNavigate()
+  const { passageId } = useParams();
+  const navigate = useNavigate();
 
-  const [passage, setPassage] = useState<SavedPassage | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [passage, setPassage] = useState<SavedPassage | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const [currentWord, setCurrentWord] = useState(0)
-  const [answers, setAnswers] = useState<Record<number, boolean>>({})
-  const [isTypingFocused, setIsTypingFocused] = useState(false)
-  const [restartCount, setRestartCount] = useState(0)
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState('')
-  const [saved, setSaved] = useState(false)
-  const [nextReviewAt, setNextReviewAt] = useState<string | null>(null)
+  const [currentWord, setCurrentWord] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, boolean>>({});
+  const [isTypingFocused, setIsTypingFocused] = useState(false);
+  const [restartCount, setRestartCount] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [nextReviewAt, setNextReviewAt] = useState<string | null>(null);
 
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     async function loadPassage() {
       try {
-        const response = await fetch('/api/saved-passages', {
-          credentials: 'include',
-        })
+        const response = await fetch("/api/saved-passages", {
+          credentials: "include",
+        });
 
-        if (!response.ok) throw new Error()
+        if (!response.ok) throw new Error();
 
-        const passages: SavedPassage[] = await response.json()
-        const selected = passages.find(
-          item => item.id === Number(passageId)
-        )
+        const passages: SavedPassage[] = await response.json();
+        const selected = passages.find((item) => item.id === Number(passageId));
 
-        if (!selected || !selected.text) throw new Error()
+        if (!selected || !selected.text) throw new Error();
 
-        setPassage(selected)
+        setPassage(selected);
       } catch {
-        setError('Unable to load this passage.')
+        setError("Unable to load this passage.");
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     }
 
-    void loadPassage()
-  }, [passageId])
+    void loadPassage();
+  }, [passageId]);
 
-  const words = (passage?.text?.match(/\S+/g) ?? [])
-    .filter(word => /[A-Za-z0-9]/.test(word))
+  const words = (passage?.text?.match(/\S+/g) ?? []).filter((word) =>
+    /[A-Za-z0-9]/.test(word),
+  );
 
-  const completed =
-    words.length > 0 && currentWord === words.length
+  const completed = words.length > 0 && currentWord === words.length;
 
-  const correctCount = Object.values(answers).filter(Boolean).length
+  const correctCount = Object.values(answers).filter(Boolean).length;
 
-  const accuracy = words.length > 0
-    ? Math.round((correctCount / words.length) * 100)
-    : 0
+  const accuracy =
+    words.length > 0 ? Math.round((correctCount / words.length) * 100) : 0;
 
   useEffect(() => {
-    if (!completed || saved || saving) return
+    if (!completed || saved || saving) return;
 
     async function saveTest() {
-        setSaving(true)
-        setSaveError('')
+      setSaving(true);
+      setSaveError("");
 
-        try {
-        const response = await fetch(
-            `/api/memorization/${passageId}/test`,
-            {
-            method: 'POST',
-            credentials: 'include',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Indwell-Request': '1',
-            },
-            body: JSON.stringify({
-                correctWords: correctCount,
-                totalWords: words.length,
-            }),
-            }
-        )
+      try {
+        const response = await fetch(`/api/memorization/${passageId}/test`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Indwell-Request": "1",
+          },
+          body: JSON.stringify({
+            correctWords: correctCount,
+            totalWords: words.length,
+          }),
+        });
 
-        if (!response.ok) throw new Error()
+        if (!response.ok) throw new Error();
 
-        const result = await response.json()
-        setNextReviewAt(result.nextReviewAt)
-        setSaved(true)
-        } catch {
-        setSaveError('Unable to save your test result.')
-        } finally {
-        setSaving(false)
-        }
+        const result = await response.json();
+        setNextReviewAt(result.nextReviewAt);
+        setSaved(true);
+      } catch {
+        setSaveError("Unable to save your test result.");
+      } finally {
+        setSaving(false);
+      }
     }
 
-    void saveTest()
-  }, [completed])
+    void saveTest();
+  }, [completed]);
 
   // Focus the typing input when the passage first loads.
   useEffect(() => {
     if (!loading && !error && passage) {
-      inputRef.current?.focus()
+      inputRef.current?.focus();
     }
-  }, [loading, error, passage])
+  }, [loading, error, passage]);
 
   // Restart the test and restore keyboard focus.
   function tryAgain() {
-    setCurrentWord(0)
-    setAnswers({})
-    setRestartCount(count => count + 1)
-    setSaved(false)
-    setSaveError('')
-    setSaving(false)
-    setNextReviewAt(null)
+    setCurrentWord(0);
+    setAnswers({});
+    setRestartCount((count) => count + 1);
+    setSaved(false);
+    setSaveError("");
+    setSaving(false);
+    setNextReviewAt(null);
   }
 
   useEffect(() => {
     if (restartCount > 0) {
-        inputRef.current?.focus()
+      inputRef.current?.focus();
     }
-  }, [restartCount])
+  }, [restartCount]);
 
   function handleWordInput(input: string) {
-    if (currentWord >= words.length || !input) return
+    if (currentWord >= words.length || !input) return;
 
-    const letter = input.slice(-1)
-    const expected = words[currentWord].match(/[A-Za-z0-9]/)?.[0]
+    const letter = input.slice(-1);
+    const expected = words[currentWord].match(/[A-Za-z0-9]/)?.[0];
 
-    const correct =
-      expected?.toLowerCase() === letter.toLowerCase()
+    const correct = expected?.toLowerCase() === letter.toLowerCase();
 
-    setAnswers(previous => ({
+    setAnswers((previous) => ({
       ...previous,
       [currentWord]: correct,
-    }))
+    }));
 
-    setCurrentWord(previous => previous + 1)
+    setCurrentWord((previous) => previous + 1);
   }
 
   function formatReference(item: SavedPassage) {
-    const book = bibleBooks.find(book => book.id === item.book)
-    const name = book?.name ?? item.book
+    const book = bibleBooks.find((book) => book.id === item.book);
+    const name = book?.name ?? item.book;
 
     if (
       item.startChapter === item.endChapter &&
       item.startVerse === item.endVerse
     ) {
-      return `${name} ${item.startChapter}:${item.startVerse}`
+      return `${name} ${item.startChapter}:${item.startVerse}`;
     }
 
     if (item.startChapter === item.endChapter) {
-      return `${name} ${item.startChapter}:${item.startVerse}–${item.endVerse}`
+      return `${name} ${item.startChapter}:${item.startVerse}–${item.endVerse}`;
     }
 
-    return `${name} ${item.startChapter}:${item.startVerse}–${item.endChapter}:${item.endVerse}`
+    return `${name} ${item.startChapter}:${item.startVerse}–${item.endChapter}:${item.endVerse}`;
   }
 
-  if (loading) return <p>Loading passage...</p>
-  if (error || !passage) return <p>{error}</p>
+  if (loading) return <p>Loading passage...</p>;
+  if (error || !passage) return <p>{error}</p>;
 
   return (
     <main className="my-verses-page">
@@ -182,7 +174,9 @@ export default function TestYourself() {
 
         <div className="recall-progress">
           <span>Test Yourself</span>
-          <span>{correctCount} of {words.length} correct</span>
+          <span>
+            {correctCount} of {words.length} correct
+          </span>
         </div>
 
         <div
@@ -194,7 +188,7 @@ export default function TestYourself() {
             className="recall-keyboard-input"
             type="text"
             value=""
-            onChange={event => handleWordInput(event.target.value)}
+            onChange={(event) => handleWordInput(event.target.value)}
             onFocus={() => setIsTypingFocused(true)}
             onBlur={() => setIsTypingFocused(false)}
             autoComplete="off"
@@ -205,34 +199,29 @@ export default function TestYourself() {
           />
 
           {words.map((word, index) => {
-            const typed = index in answers
-            const active = index === currentWord
+            const typed = index in answers;
+            const active = index === currentWord;
 
             return (
               <span
                 key={index}
                 className={`recall-word recall-typing-word ${
-                  active && isTypingFocused
-                    ? 'recall-word-active'
-                    : ''
+                  active && isTypingFocused ? "recall-word-active" : ""
                 }`}
               >
                 {typed ? (
                   <span
                     className={
                       answers[index]
-                        ? 'recall-word-correct'
-                        : 'recall-word-incorrect'
+                        ? "recall-word-correct"
+                        : "recall-word-incorrect"
                     }
                   >
                     {word}
                   </span>
                 ) : (
                   <>
-                    <span
-                      className="recall-word-measure"
-                      aria-hidden="true"
-                    >
+                    <span className="recall-word-measure" aria-hidden="true">
                       {word}
                     </span>
 
@@ -243,7 +232,7 @@ export default function TestYourself() {
                   </>
                 )}
               </span>
-            )
+            );
           })}
         </div>
 
@@ -255,25 +244,24 @@ export default function TestYourself() {
               {correctCount} of {words.length} words correct
             </p>
 
-            <p>
-              {accuracy >= 90 ? 'Passed!' : 'Keep Practicing!'}
-            </p>
+            <p>{accuracy >= 90 ? "Passed!" : "Keep Practicing!"}</p>
 
             {saving && <p>Saving your progress...</p>}
             {saved && (
-                <>
-                    <p>Progress saved!</p>
+              <>
+                <p>Progress saved!</p>
 
-                    {nextReviewAt && (
-                    <p className="recall-next-review">
-                        Next review: {new Date(nextReviewAt).toLocaleDateString(undefined, {
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric',
-                        })}
-                    </p>
-                    )}
-                </>
+                {nextReviewAt && (
+                  <p className="recall-next-review">
+                    Next review:{" "}
+                    {new Date(nextReviewAt).toLocaleDateString(undefined, {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                  </p>
+                )}
+              </>
             )}
             {saveError && <p>{saveError}</p>}
           </div>
@@ -290,5 +278,5 @@ export default function TestYourself() {
         </div>
       </div>
     </main>
-  )
+  );
 }

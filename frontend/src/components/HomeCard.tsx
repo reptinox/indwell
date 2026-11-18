@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 interface HomeCardProperties {
-  title: string
-  description: string
-  icon: string
-  path: string
+  title: string;
+  description: string;
+  icon: string;
+  path: string;
 }
 
 function HomeCard({ title, description, icon, path }: HomeCardProperties) {
@@ -19,7 +19,7 @@ function HomeCard({ title, description, icon, path }: HomeCardProperties) {
 
       <span className="home-card-arrow">→</span>
     </Link>
-  )
+  );
 }
 
-export default HomeCard
+export default HomeCard;

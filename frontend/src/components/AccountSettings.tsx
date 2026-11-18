@@ -1,27 +1,26 @@
-
-import { useState } from "react"
-import { useAuth } from "../auth/AuthContext"
+import { useState } from "react";
+import { useAuth } from "../auth/AuthContext";
 
 type AccountSettingsProps = {
-  onBack: () => void
-}
+  onBack: () => void;
+};
 
 function AccountSettings({ onBack }: AccountSettingsProps) {
-  const { user, logout } = useAuth()
+  const { user, logout } = useAuth();
 
-  const [logoutError, setLogoutError] = useState("")
-  const [loggingOut, setLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
-    setLoggingOut(true)
-    setLogoutError("")
+    setLoggingOut(true);
+    setLogoutError("");
 
     try {
-      await logout()
+      await logout();
     } catch {
-      setLogoutError("Unable to log out. Please try again.")
+      setLogoutError("Unable to log out. Please try again.");
     } finally {
-      setLoggingOut(false)
+      setLoggingOut(false);
     }
   }
 
@@ -30,11 +29,7 @@ function AccountSettings({ onBack }: AccountSettingsProps) {
       <h1>Account</h1>
 
       <div className="profile-detail-card">
-        <button
-          className="profile-back"
-          type="button"
-          onClick={onBack}
-        >
+        <button className="profile-back" type="button" onClick={onBack}>
           ←
         </button>
 
@@ -49,14 +44,12 @@ function AccountSettings({ onBack }: AccountSettingsProps) {
           {loggingOut ? "Logging out…" : "Log Out"}
         </button>
 
-        {logoutError && (
-          <p role="alert">{logoutError}</p>
-        )}
+        {logoutError && <p role="alert">{logoutError}</p>}
 
         <p>{user?.email ?? "Loading..."}</p>
       </div>
     </>
-  )
+  );
 }
 
-export default AccountSettings
+export default AccountSettings;

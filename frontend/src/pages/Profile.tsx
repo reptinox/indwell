@@ -1,30 +1,34 @@
-import { useState } from "react"
-import { useAuth } from "../auth/AuthContext"
-import AccountSettings from "../components/AccountSettings"
-import ScriptureReminders from "../components/ScriptureReminders"
-import QuietHours from "../components/QuietHours"
-import Schedule from "../components/Schedule"
-import TimeZoneSettings from "../components/TimeZoneSettings"
-import { formatTimeZone } from "../utils/timeZones"
-import BibleTranslationSettings from "../components/BibleTranslationSettings"
+import { useState } from "react";
+import { useAuth } from "../auth/AuthContext";
+import AccountSettings from "../components/AccountSettings";
+import ScriptureReminders from "../components/ScriptureReminders";
+import QuietHours from "../components/QuietHours";
+import Schedule from "../components/Schedule";
+import TimeZoneSettings from "../components/TimeZoneSettings";
+import { formatTimeZone } from "../utils/timeZones";
+import BibleTranslationSettings from "../components/BibleTranslationSettings";
 
 function Profile() {
   const [profileView, setProfileView] = useState<
-    "main" | "account" | "translation" | "timeZone" | "schedule" | "reminders" | "quietHours"
-  >("main")
-  const { user } = useAuth()
-  const preferredTranslation = user?.preferredTranslation ?? "NIV"
+    | "main"
+    | "account"
+    | "translation"
+    | "timeZone"
+    | "schedule"
+    | "reminders"
+    | "quietHours"
+  >("main");
+  const { user } = useAuth();
+  const preferredTranslation = user?.preferredTranslation ?? "NIV";
 
   return (
     <>
       <main className="profile-page">
-
         {profileView === "main" && (
           <>
             <h1>Profile</h1>
 
             <div className="profile-cards">
-
               <div
                 className="profile-card"
                 onClick={() => setProfileView("account")}
@@ -96,33 +100,24 @@ function Profile() {
 
                 <span className="profile-arrow">→</span>
               </div>
-
             </div>
           </>
         )}
 
         {profileView === "account" && (
-          <AccountSettings
-            onBack={() => setProfileView("main")}
-          />
+          <AccountSettings onBack={() => setProfileView("main")} />
         )}
 
         {profileView === "translation" && (
-          <BibleTranslationSettings
-            onBack={() => setProfileView("main")}
-          />
+          <BibleTranslationSettings onBack={() => setProfileView("main")} />
         )}
 
         {profileView === "timeZone" && (
-          <TimeZoneSettings
-            onBack={() => setProfileView("main")}
-          />
+          <TimeZoneSettings onBack={() => setProfileView("main")} />
         )}
 
         {profileView === "schedule" && (
-          <Schedule
-            onBack={() => setProfileView("main")}
-          />
+          <Schedule onBack={() => setProfileView("main")} />
         )}
 
         {profileView === "reminders" && (
@@ -133,14 +128,11 @@ function Profile() {
         )}
 
         {profileView === "quietHours" && (
-          <QuietHours
-            onBack={() => setProfileView("main")}
-          />
+          <QuietHours onBack={() => setProfileView("main")} />
         )}
-
       </main>
     </>
-  )
+  );
 }
 
-export default Profile
+export default Profile;

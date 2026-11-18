@@ -1,156 +1,152 @@
-
-import { useEffect, useState } from "react"
-import TimeSelector from "./TimeSelector"
+import { useEffect, useState } from "react";
+import TimeSelector from "./TimeSelector";
 import {
   getReminderPreferences,
   saveReminderPreferences,
-  type ReminderPreferences
-} from "../services/reminderService"
+  type ReminderPreferences,
+} from "../services/reminderService";
 
 type ScriptureRemindersProps = {
-  onBack: () => void
-  onOpenSchedule: () => void
-}
+  onBack: () => void;
+  onOpenSchedule: () => void;
+};
 
 const timeOptions = Array.from({ length: 1440 }, (_, index) => {
-  const hours = Math.floor(index / 60)
-  const minutes = index % 60
+  const hours = Math.floor(index / 60);
+  const minutes = index % 60;
 
-  const value =
-    `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
+  const value = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
 
-  return value
-})
+  return value;
+});
 
 function ScriptureReminders({
   onBack,
-  onOpenSchedule
+  onOpenSchedule,
 }: ScriptureRemindersProps) {
-  const [saved, setSaved] = useState<ReminderPreferences | null>(null)
-  const [draft, setDraft] = useState<ReminderPreferences | null>(null)
+  const [saved, setSaved] = useState<ReminderPreferences | null>(null);
+  const [draft, setDraft] = useState<ReminderPreferences | null>(null);
 
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-  const [success, setSuccess] = useState("")
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   useEffect(() => {
-    let active = true
+    let active = true;
 
-   async function load() {
-    console.log("Loading reminder preferences...")
-    try {
-        const preferences = await getReminderPreferences()
+    async function load() {
+      console.log("Loading reminder preferences...");
+      try {
+        const preferences = await getReminderPreferences();
 
-        if (!active) return
+        if (!active) return;
 
-        setSaved(preferences)
-        setDraft(preferences)
-    } catch (error) {
-        console.error("Failed to load reminder preferences:", error)
+        setSaved(preferences);
+        setDraft(preferences);
+      } catch (error) {
+        console.error("Failed to load reminder preferences:", error);
 
         if (active) {
-        setError(
+          setError(
             error instanceof Error
-            ? error.message
-            : "Unable to load your reminder settings."
-        )
+              ? error.message
+              : "Unable to load your reminder settings.",
+          );
         }
-    } finally {
-        if (active) setLoading(false)
-    }
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
-    load()
+    load();
 
     return () => {
-      active = false
-    }
-  }, [])
+      active = false;
+    };
+  }, []);
 
   function updateDraft(changes: Partial<ReminderPreferences>) {
-    setDraft(current => current ? { ...current, ...changes } : null)
-    setSuccess("")
+    setDraft((current) => (current ? { ...current, ...changes } : null));
+    setSuccess("");
   }
 
   function updateTime(index: number, value: string) {
-    if (!draft) return
+    if (!draft) return;
 
-    const times = [...draft.specificTimes]
-    times[index] = value
+    const times = [...draft.specificTimes];
+    times[index] = value;
 
-    updateDraft({ specificTimes: times })
+    updateDraft({ specificTimes: times });
   }
 
   function addTime() {
-    if (!draft) return
+    if (!draft) return;
 
     const nextTime = timeOptions.find(
-      time => !draft.specificTimes.includes(time)
-    )
+      (time) => !draft.specificTimes.includes(time),
+    );
 
-    if (!nextTime) return
+    if (!nextTime) return;
 
     updateDraft({
-      specificTimes: [...draft.specificTimes, nextTime]
-    })
+      specificTimes: [...draft.specificTimes, nextTime],
+    });
   }
 
   function removeTime(index: number) {
-    if (!draft) return
+    if (!draft) return;
 
     updateDraft({
-      specificTimes: draft.specificTimes.filter((_, i) => i !== index)
-    })
+      specificTimes: draft.specificTimes.filter((_, i) => i !== index),
+    });
   }
 
   const hasChanges =
     saved !== null &&
     draft !== null &&
-    JSON.stringify(saved) !== JSON.stringify(draft)
+    JSON.stringify(saved) !== JSON.stringify(draft);
 
   const invalidTimes =
     draft?.mode === "specific" &&
     draft.enabled &&
-    (
-      draft.specificTimes.length === 0 ||
-      new Set(draft.specificTimes).size !== draft.specificTimes.length
-    )
+    (draft.specificTimes.length === 0 ||
+      new Set(draft.specificTimes).size !== draft.specificTimes.length);
 
   async function handleSave() {
-    if (!draft || invalidTimes || saving) return
+    if (!draft || invalidTimes || saving) return;
 
-    setSaving(true)
-    setError("")
-    setSuccess("")
+    setSaving(true);
+    setError("");
+    setSuccess("");
 
     try {
-      const updated = await saveReminderPreferences(draft)
+      const updated = await saveReminderPreferences(draft);
 
-      setSaved(updated)
-      setDraft(updated)
-      setSuccess("Your reminder settings have been saved.")
+      setSaved(updated);
+      setDraft(updated);
+      setSuccess("Your reminder settings have been saved.");
     } catch {
-      setError("Unable to save your changes. Please try again.")
+      setError("Unable to save your changes. Please try again.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   function handleBack() {
     if (hasChanges && !window.confirm("Discard your unsaved changes?")) {
-      return
+      return;
     }
 
-    onBack()
+    onBack();
   }
 
   function handleOpenSchedule() {
     if (hasChanges && !window.confirm("Discard your unsaved changes?")) {
-      return
+      return;
     }
 
-    onOpenSchedule()
+    onOpenSchedule();
   }
 
   return (
@@ -174,7 +170,6 @@ function ScriptureReminders({
 
         {draft && !loading && (
           <div className="reminder-settings">
-
             <div className="reminder-enable">
               <div>
                 <h3>Enable Reminders</h3>
@@ -187,7 +182,7 @@ function ScriptureReminders({
                   role="switch"
                   aria-label="Enable Scripture Reminders"
                   checked={draft.enabled}
-                  onChange={event =>
+                  onChange={(event) =>
                     updateDraft({ enabled: event.target.checked })
                   }
                 />
@@ -239,10 +234,7 @@ function ScriptureReminders({
                           disabled={saving}
                           onChange={(value) => updateTime(index, value)}
                         />
-                        <button
-                          type="button"
-                          onClick={() => removeTime(index)}
-                        >
+                        <button type="button" onClick={() => removeTime(index)}>
                           Remove
                         </button>
                       </div>
@@ -272,9 +264,9 @@ function ScriptureReminders({
 
                     <select
                       value={draft.remindersPerDay}
-                      onChange={event =>
+                      onChange={(event) =>
                         updateDraft({
-                          remindersPerDay: Number(event.target.value)
+                          remindersPerDay: Number(event.target.value),
                         })
                       }
                     >
@@ -290,8 +282,8 @@ function ScriptureReminders({
 
             <div className="reminder-schedule-note">
               <p>
-                Indwell will automatically avoid reminders during
-                your scheduled commitments.
+                Indwell will automatically avoid reminders during your scheduled
+                commitments.
               </p>
 
               <button type="button" onClick={handleOpenSchedule}>
@@ -299,8 +291,16 @@ function ScriptureReminders({
               </button>
             </div>
 
-            {error && <p role="alert" className="reminder-error">{error}</p>}
-            {success && <p role="status" className="reminder-success">{success}</p>}
+            {error && (
+              <p role="alert" className="reminder-error">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p role="status" className="reminder-success">
+                {success}
+              </p>
+            )}
 
             <button
               className="reminder-save"
@@ -319,12 +319,10 @@ function ScriptureReminders({
           </button>
         )}
 
-        {!loading && !draft && error && (
-          <p role="alert">{error}</p>
-        )}
+        {!loading && !draft && error && <p role="alert">{error}</p>}
       </div>
     </>
-  )
+  );
 }
 
-export default ScriptureReminders
+export default ScriptureReminders;

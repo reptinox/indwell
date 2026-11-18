@@ -1,61 +1,60 @@
-
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface MemorizationProgress {
-  id: number
-  savedPassageId: number
-  status: string
-  needsRefreshing: boolean
-  nextReviewAt: string | null
+  id: number;
+  savedPassageId: number;
+  status: string;
+  needsRefreshing: boolean;
+  nextReviewAt: string | null;
 }
 
 export default function Memorization() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
-  const [progress, setProgress] = useState<MemorizationProgress[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [progress, setProgress] = useState<MemorizationProgress[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function loadProgress() {
       try {
-        const response = await fetch('/api/memorization', {
-          credentials: 'include',
-        })
+        const response = await fetch("/api/memorization", {
+          credentials: "include",
+        });
 
-        if (!response.ok) throw new Error()
+        if (!response.ok) throw new Error();
 
-        const data: MemorizationProgress[] = await response.json()
-        setProgress(data)
+        const data: MemorizationProgress[] = await response.json();
+        setProgress(data);
       } catch {
-        setError('Unable to load memorization progress.')
+        setError("Unable to load memorization progress.");
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     }
 
-    void loadProgress()
-  }, [])
+    void loadProgress();
+  }, []);
 
-  const now = new Date()
+  const now = new Date();
 
-  const learning = progress.filter(p => p.status === 'learning')
+  const learning = progress.filter((p) => p.status === "learning");
 
-  const practicing = progress.filter(p => p.status === 'practicing')
+  const practicing = progress.filter((p) => p.status === "practicing");
 
-  const needsRefreshing = progress.filter(p =>
-    p.status === 'mastered' &&
-    (
-      p.needsRefreshing ||
-      (p.nextReviewAt !== null && new Date(p.nextReviewAt) <= now)
-    )
-  )
+  const needsRefreshing = progress.filter(
+    (p) =>
+      p.status === "mastered" &&
+      (p.needsRefreshing ||
+        (p.nextReviewAt !== null && new Date(p.nextReviewAt) <= now)),
+  );
 
-  const mastered = progress.filter(p =>
-    p.status === 'mastered' &&
-    !needsRefreshing.some(review => review.id === p.id)
-  )
+  const mastered = progress.filter(
+    (p) =>
+      p.status === "mastered" &&
+      !needsRefreshing.some((review) => review.id === p.id),
+  );
 
   return (
     <main className="my-verses-page">
@@ -64,11 +63,11 @@ export default function Memorization() {
         <p>Keep God's Word close through practice and review.</p>
 
         <button
-            type="button"
-            className="saved-verses-back"
-            onClick={() => navigate('/memorize')}
+          type="button"
+          className="saved-verses-back"
+          onClick={() => navigate("/memorize")}
         >
-            ← Back to Memorize
+          ← Back to Memorize
         </button>
 
         {loading && <p>Loading...</p>}
@@ -76,22 +75,34 @@ export default function Memorization() {
 
         {!loading && !error && (
           <div className="memorization-sections">
-            <button type="button" onClick={() => navigate('/memorization/category/learning')}>
+            <button
+              type="button"
+              onClick={() => navigate("/memorization/category/learning")}
+            >
               <h2>Learning</h2>
               <p>{learning.length} passages</p>
             </button>
 
-            <button type="button" onClick={() => navigate('/memorization/category/practicing')}>
+            <button
+              type="button"
+              onClick={() => navigate("/memorization/category/practicing")}
+            >
               <h2>Practicing</h2>
               <p>{practicing.length} passages</p>
             </button>
 
-            <button type="button" onClick={() => navigate('/memorization/category/mastered')}>
+            <button
+              type="button"
+              onClick={() => navigate("/memorization/category/mastered")}
+            >
               <h2>Mastered</h2>
               <p>{mastered.length} passages</p>
             </button>
 
-            <button type="button" onClick={() => navigate('/memorization/category/refreshing')}>
+            <button
+              type="button"
+              onClick={() => navigate("/memorization/category/refreshing")}
+            >
               <h2>Needs Refreshing</h2>
               <p>{needsRefreshing.length} passages</p>
             </button>
@@ -99,5 +110,5 @@ export default function Memorization() {
         )}
       </div>
     </main>
-  )
+  );
 }

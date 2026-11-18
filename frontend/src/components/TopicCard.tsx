@@ -1,9 +1,9 @@
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 interface TopicCardProperties {
-  title: string
-  description: string
-  path: string
+  title: string;
+  description: string;
+  path: string;
 }
 
 function TopicCard({ title, description, path }: TopicCardProperties) {
@@ -14,7 +14,7 @@ function TopicCard({ title, description, path }: TopicCardProperties) {
 
       <span className="topic-card-arrow">→</span>
     </Link>
-  )
+  );
 }
 
-export default TopicCard
+export default TopicCard;

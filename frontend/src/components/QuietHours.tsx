@@ -1,90 +1,86 @@
-
-import { useEffect, useState } from "react"
-import TimeSelector from "./TimeSelector"
+import { useEffect, useState } from "react";
+import TimeSelector from "./TimeSelector";
 import {
   getQuietHours,
   saveQuietHours,
   defaultQuietHours,
   type QuietHoursPreferences,
-} from "../services/quietHoursService"
+} from "../services/quietHoursService";
 
 type QuietHoursProps = {
-  onBack: () => void
-}
+  onBack: () => void;
+};
 
 function QuietHours({ onBack }: QuietHoursProps) {
   const [preferences, setPreferences] =
-    useState<QuietHoursPreferences>(defaultQuietHours)
+    useState<QuietHoursPreferences>(defaultQuietHours);
   const [savedPreferences, setSavedPreferences] =
-    useState<QuietHoursPreferences>(defaultQuietHours)
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-  const [success, setSuccess] = useState(false)
+    useState<QuietHoursPreferences>(defaultQuietHours);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
   const hasChanges =
     preferences.startTime !== savedPreferences.startTime ||
-    preferences.endTime !== savedPreferences.endTime
+    preferences.endTime !== savedPreferences.endTime;
 
   useEffect(() => {
-    let active = true
+    let active = true;
 
     async function loadPreferences() {
       try {
-        const saved = await getQuietHours()
+        const saved = await getQuietHours();
 
         if (active) {
-          setPreferences(saved)
-          setSavedPreferences(saved)
+          setPreferences(saved);
+          setSavedPreferences(saved);
         }
       } catch {
         if (active) {
-          setError("Unable to load your quiet hours.")
+          setError("Unable to load your quiet hours.");
         }
       } finally {
         if (active) {
-          setLoading(false)
+          setLoading(false);
         }
       }
     }
 
-    loadPreferences()
+    loadPreferences();
 
     return () => {
-      active = false
-    }
-  }, [])
+      active = false;
+    };
+  }, []);
 
-  function updatePreference(
-    field: keyof QuietHoursPreferences,
-    value: string
-  ) {
+  function updatePreference(field: keyof QuietHoursPreferences, value: string) {
     setPreferences((current) => ({
       ...current,
       [field]: value,
-    }))
+    }));
 
-    setSuccess(false)
+    setSuccess(false);
   }
 
   async function handleSave() {
     if (preferences.startTime === preferences.endTime) {
-      setError("Start and end times must be different.")
-      return
+      setError("Start and end times must be different.");
+      return;
     }
 
-    setSaving(true)
-    setError("")
-    setSuccess(false)
+    setSaving(true);
+    setError("");
+    setSuccess(false);
 
     try {
-      const saved = await saveQuietHours(preferences)
-      setPreferences(saved)
-      setSavedPreferences(saved)
-      setSuccess(true)
+      const saved = await saveQuietHours(preferences);
+      setPreferences(saved);
+      setSavedPreferences(saved);
+      setSuccess(true);
     } catch {
-      setError("Unable to save your quiet hours.")
+      setError("Unable to save your quiet hours.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -114,23 +110,30 @@ function QuietHours({ onBack }: QuietHoursProps) {
                 label="Start Time"
                 value={preferences.startTime}
                 disabled={saving}
-                onChange={(value) =>
-                  updatePreference("startTime", value)
-                }
+                onChange={(value) => updatePreference("startTime", value)}
               />
 
               <TimeSelector
                 label="End Time"
                 value={preferences.endTime}
                 disabled={saving}
-                onChange={(value) =>
-                  updatePreference("endTime", value)
-                }
+                onChange={(value) => updatePreference("endTime", value)}
               />
             </div>
 
-            {error && <p className="profile-feedback quiet-hours-feedback" role="alert">{error}</p>}
-            {success && <p className="profile-feedback quiet-hours-feedback" role="status">Quiet hours saved!</p>}
+            {error && (
+              <p className="profile-feedback quiet-hours-feedback" role="alert">
+                {error}
+              </p>
+            )}
+            {success && (
+              <p
+                className="profile-feedback quiet-hours-feedback"
+                role="status"
+              >
+                Quiet hours saved!
+              </p>
+            )}
 
             <button
               type="button"
@@ -144,13 +147,11 @@ function QuietHours({ onBack }: QuietHoursProps) {
             >
               {saving ? "Saving..." : "Save Quiet Hours"}
             </button>
-
           </>
         )}
-
       </div>
     </>
-  )
+  );
 }
 
-export default QuietHours
+export default QuietHours;

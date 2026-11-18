@@ -28,7 +28,7 @@ public static class TimeZoneEndpoints
 
             return Results.Ok(new { timeZoneId });
         });
-        
+
         // Initialize the user's time zone only if one is not saved.
         group.MapPost("/initialize", async (
             TimeZoneRequest request,

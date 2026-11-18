@@ -11,7 +11,7 @@ public class DemoCleanupService(
     protected override async Task ExecuteAsync(
         CancellationToken stoppingToken)
     {
-        // Check immediately, then once every hour.
+        // Check immediately, then once every day.
         await CleanupExpiredDemos(stoppingToken);
 
         using var timer = new PeriodicTimer(

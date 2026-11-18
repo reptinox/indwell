@@ -1,30 +1,29 @@
-
 export type WeeklyCommitment = {
-  id: number
-  name: string
-  daysOfWeek: number[]
-  startTime: string
-  endTime: string
-}
+  id: number;
+  name: string;
+  daysOfWeek: number[];
+  startTime: string;
+  endTime: string;
+};
 
-export type WeeklyCommitmentRequest = Omit<WeeklyCommitment, "id">
+export type WeeklyCommitmentRequest = Omit<WeeklyCommitment, "id">;
 
-const endpoint = "/api/weekly-commitments"
+const endpoint = "/api/weekly-commitments";
 
 export async function getWeeklyCommitments(): Promise<WeeklyCommitment[]> {
   const response = await fetch(endpoint, {
     credentials: "include",
-  })
+  });
 
   if (!response.ok) {
-    throw new Error("Unable to load weekly commitments.")
+    throw new Error("Unable to load weekly commitments.");
   }
 
-  return response.json()
+  return response.json();
 }
 
 export async function createWeeklyCommitment(
-  commitment: WeeklyCommitmentRequest
+  commitment: WeeklyCommitmentRequest,
 ): Promise<WeeklyCommitment> {
   const response = await fetch(endpoint, {
     method: "POST",
@@ -34,18 +33,18 @@ export async function createWeeklyCommitment(
       "X-Indwell-Request": "1",
     },
     body: JSON.stringify(commitment),
-  })
+  });
 
   if (!response.ok) {
-    throw new Error("Unable to create weekly commitment.")
+    throw new Error("Unable to create weekly commitment.");
   }
 
-  return response.json()
+  return response.json();
 }
 
 export async function updateWeeklyCommitment(
   id: number,
-  commitment: WeeklyCommitmentRequest
+  commitment: WeeklyCommitmentRequest,
 ): Promise<WeeklyCommitment> {
   const response = await fetch(`${endpoint}/${id}`, {
     method: "PUT",
@@ -55,27 +54,25 @@ export async function updateWeeklyCommitment(
       "X-Indwell-Request": "1",
     },
     body: JSON.stringify(commitment),
-  })
+  });
 
   if (!response.ok) {
-    throw new Error("Unable to update weekly commitment.")
+    throw new Error("Unable to update weekly commitment.");
   }
 
-  return response.json()
+  return response.json();
 }
 
-export async function deleteWeeklyCommitment(
-  id: number
-): Promise<void> {
+export async function deleteWeeklyCommitment(id: number): Promise<void> {
   const response = await fetch(`${endpoint}/${id}`, {
     method: "DELETE",
     credentials: "include",
     headers: {
       "X-Indwell-Request": "1",
     },
-  })
+  });
 
   if (!response.ok) {
-    throw new Error("Unable to delete weekly commitment.")
+    throw new Error("Unable to delete weekly commitment.");
   }
 }

@@ -15,7 +15,7 @@ public static class OneTimeCommitmentEndpoints
         var group = app.MapGroup("/api/one-time-commitments")
             .RequireAuthorization();
 
-        
+
         // Get all active one-time commitments for the current user.
         group.MapGet("", async (
             ClaimsPrincipal user,
@@ -77,7 +77,7 @@ public static class OneTimeCommitmentEndpoints
                 {
                     message = "Please set your time zone before creating a commitment."
                 });
-            
+
             if (HasInvalidTime(
                 request.Date,
                 request.StartTime,
@@ -223,7 +223,7 @@ public static class OneTimeCommitmentEndpoints
 
         return true;
     }
-    
+
     private static DateTimeOffset GetEndTimeUtc(
         DateOnly date,
         string endTime,

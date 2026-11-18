@@ -1,26 +1,25 @@
-
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { bibleBooks } from '../data/BibleBooks'
-import type { VerseFolder } from './FolderForm'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from "react";
+import { bibleBooks } from "../data/BibleBooks";
+import type { VerseFolder } from "./FolderForm";
+import { useNavigate } from "react-router-dom";
 
 export interface SavedPassage {
-  id: number
-  book: string
-  startChapter: number
-  startVerse: number
-  endChapter: number
-  endVerse: number
-  translation: string
-  folderIds: number[]
-  text: string | null
+  id: number;
+  book: string;
+  startChapter: number;
+  startVerse: number;
+  endChapter: number;
+  endVerse: number;
+  translation: string;
+  folderIds: number[];
+  text: string | null;
 }
 
 interface SavedPassageListProps {
-  passages: SavedPassage[]
-  onPassageDeleted: (passageId: number) => void
-  onFoldersChanged: (passageId: number, folderIds: number[]) => void
-  folderId?: number
+  passages: SavedPassage[];
+  onPassageDeleted: (passageId: number) => void;
+  onFoldersChanged: (passageId: number, folderIds: number[]) => void;
+  folderId?: number;
 }
 
 export default function SavedPassageList({
@@ -29,241 +28,247 @@ export default function SavedPassageList({
   onFoldersChanged,
   folderId,
 }: SavedPassageListProps) {
-  const [search, setSearch] = useState('')
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null)
-  const [managingPassage, setManagingPassage] = useState<SavedPassage | null>(null)
-  const [deletingPassage, setDeletingPassage] = useState<SavedPassage | null>(null)
-  const [memorizingPassage, setMemorizingPassage] = useState<SavedPassage | null>(null)
-  const [startedPassageIds, setStartedPassageIds] = useState<number[]>([])
-  const [startingMemorization, setStartingMemorization] = useState(false)
-  const [folders, setFolders] = useState<VerseFolder[]>([])
-  const [selectedFolders, setSelectedFolders] = useState<number[]>([])
-  const [loadingFolders, setLoadingFolders] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
-  const menuRef = useRef<HTMLDivElement>(null)
-  const navigate = useNavigate()
+  const [search, setSearch] = useState("");
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [managingPassage, setManagingPassage] = useState<SavedPassage | null>(
+    null,
+  );
+  const [deletingPassage, setDeletingPassage] = useState<SavedPassage | null>(
+    null,
+  );
+  const [memorizingPassage, setMemorizingPassage] =
+    useState<SavedPassage | null>(null);
+  const [startedPassageIds, setStartedPassageIds] = useState<number[]>([]);
+  const [startingMemorization, setStartingMemorization] = useState(false);
+  const [folders, setFolders] = useState<VerseFolder[]>([]);
+  const [selectedFolders, setSelectedFolders] = useState<number[]>([]);
+  const [loadingFolders, setLoadingFolders] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const menuRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadMemorizationProgress() {
       try {
-        const response = await fetch('/api/memorization', {
-          credentials: 'include',
-        })
+        const response = await fetch("/api/memorization", {
+          credentials: "include",
+        });
 
-        if (!response.ok) throw new Error()
+        if (!response.ok) throw new Error();
 
-        const progress: { savedPassageId: number }[] = await response.json()
+        const progress: { savedPassageId: number }[] = await response.json();
 
-        setStartedPassageIds(progress.map(item => item.savedPassageId))
+        setStartedPassageIds(progress.map((item) => item.savedPassageId));
       } catch {
-        setError('Unable to load memorization progress.')
+        setError("Unable to load memorization progress.");
       }
     }
 
-    void loadMemorizationProgress()
-  }, [])
+    void loadMemorizationProgress();
+  }, []);
 
   useEffect(() => {
-    if (openMenuId === null) return
+    if (openMenuId === null) return;
 
     function handleOutsideClick(event: MouseEvent) {
       if (!menuRef.current?.contains(event.target as Node)) {
-        setOpenMenuId(null)
+        setOpenMenuId(null);
       }
     }
 
-    document.addEventListener('mousedown', handleOutsideClick)
-    return () => document.removeEventListener('mousedown', handleOutsideClick)
-  }, [openMenuId])
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [openMenuId]);
 
   function formatReference(passage: SavedPassage) {
-    const book = bibleBooks.find(item => item.id === passage.book)
-    const bookName = book?.name ?? passage.book
-    const start = `${passage.startChapter}:${passage.startVerse}`
+    const book = bibleBooks.find((item) => item.id === passage.book);
+    const bookName = book?.name ?? passage.book;
+    const start = `${passage.startChapter}:${passage.startVerse}`;
 
     if (
       passage.startChapter === passage.endChapter &&
       passage.startVerse === passage.endVerse
     ) {
-      return `${bookName} ${start}`
+      return `${bookName} ${start}`;
     }
 
     if (passage.startChapter === passage.endChapter) {
-      return `${bookName} ${start}–${passage.endVerse}`
+      return `${bookName} ${start}–${passage.endVerse}`;
     }
 
-    return `${bookName} ${start}–${passage.endChapter}:${passage.endVerse}`
+    return `${bookName} ${start}–${passage.endChapter}:${passage.endVerse}`;
   }
 
   const filteredPassages = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    const query = search.trim().toLowerCase();
 
-    if (!query) return passages
+    if (!query) return passages;
 
-    return passages.filter(passage =>
-      formatReference(passage).toLowerCase().includes(query) ||
-      (passage.text ?? '').toLowerCase().includes(query) ||
-      passage.translation.toLowerCase().includes(query)
-    )
-  }, [passages, search])
+    return passages.filter(
+      (passage) =>
+        formatReference(passage).toLowerCase().includes(query) ||
+        (passage.text ?? "").toLowerCase().includes(query) ||
+        passage.translation.toLowerCase().includes(query),
+    );
+  }, [passages, search]);
 
   async function openFolderManager(passage: SavedPassage) {
-    setOpenMenuId(null)
-    setManagingPassage(passage)
-    setSelectedFolders([...passage.folderIds])
-    setLoadingFolders(true)
-    setError('')
+    setOpenMenuId(null);
+    setManagingPassage(passage);
+    setSelectedFolders([...passage.folderIds]);
+    setLoadingFolders(true);
+    setError("");
 
     try {
-      const response = await fetch('/api/verse-folders', {
-        credentials: 'include',
-      })
+      const response = await fetch("/api/verse-folders", {
+        credentials: "include",
+      });
 
-      if (!response.ok) throw new Error()
+      if (!response.ok) throw new Error();
 
-      const data: VerseFolder[] = await response.json()
-      setFolders(data)
+      const data: VerseFolder[] = await response.json();
+      setFolders(data);
     } catch {
-      setError('Unable to load folders. Please try again.')
+      setError("Unable to load folders. Please try again.");
     } finally {
-      setLoadingFolders(false)
+      setLoadingFolders(false);
     }
   }
 
   function toggleFolder(id: number) {
-    setSelectedFolders(current =>
+    setSelectedFolders((current) =>
       current.includes(id)
-        ? current.filter(folderId => folderId !== id)
-        : [...current, id]
-    )
+        ? current.filter((folderId) => folderId !== id)
+        : [...current, id],
+    );
   }
 
   async function updateFolderAssignment(
     passageId: number,
     targetFolderId: number,
-    method: 'POST' | 'DELETE'
+    method: "POST" | "DELETE",
   ) {
     const response = await fetch(
       `/api/saved-passages/${passageId}/folders/${targetFolderId}`,
       {
         method,
-        credentials: 'include',
-        headers: { 'X-Indwell-Request': '1' },
-      }
-    )
+        credentials: "include",
+        headers: { "X-Indwell-Request": "1" },
+      },
+    );
 
-    if (!response.ok) throw new Error('Unable to update folder.')
+    if (!response.ok) throw new Error("Unable to update folder.");
   }
 
   async function saveFolderChanges() {
-    if (!managingPassage || saving) return
+    if (!managingPassage || saving) return;
 
-    setSaving(true)
-    setError('')
+    setSaving(true);
+    setError("");
 
-    const originalIds = managingPassage.folderIds
-    const additions = selectedFolders.filter(id => !originalIds.includes(id))
-    const removals = originalIds.filter(id => !selectedFolders.includes(id))
+    const originalIds = managingPassage.folderIds;
+    const additions = selectedFolders.filter((id) => !originalIds.includes(id));
+    const removals = originalIds.filter((id) => !selectedFolders.includes(id));
 
     try {
       for (const id of additions) {
-        await updateFolderAssignment(managingPassage.id, id, 'POST')
+        await updateFolderAssignment(managingPassage.id, id, "POST");
       }
 
       for (const id of removals) {
-        await updateFolderAssignment(managingPassage.id, id, 'DELETE')
+        await updateFolderAssignment(managingPassage.id, id, "DELETE");
       }
 
-      onFoldersChanged(managingPassage.id, [...selectedFolders])
-      setManagingPassage(null)
+      onFoldersChanged(managingPassage.id, [...selectedFolders]);
+      setManagingPassage(null);
     } catch {
-      setError('Unable to update folders. Please try again.')
+      setError("Unable to update folders. Please try again.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function removeFromCurrentFolder(passage: SavedPassage) {
-    if (folderId === undefined || saving) return
+    if (folderId === undefined || saving) return;
 
-    setOpenMenuId(null)
-    setSaving(true)
-    setError('')
+    setOpenMenuId(null);
+    setSaving(true);
+    setError("");
 
     try {
-      await updateFolderAssignment(passage.id, folderId, 'DELETE')
+      await updateFolderAssignment(passage.id, folderId, "DELETE");
 
       onFoldersChanged(
         passage.id,
-        passage.folderIds.filter(id => id !== folderId)
-      )
+        passage.folderIds.filter((id) => id !== folderId),
+      );
     } catch {
-      setError('Unable to remove this passage from the folder.')
+      setError("Unable to remove this passage from the folder.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function deletePassage() {
-    if (!deletingPassage || saving) return
+    if (!deletingPassage || saving) return;
 
-    setSaving(true)
-    setError('')
+    setSaving(true);
+    setError("");
 
     try {
       const response = await fetch(
         `/api/saved-passages/${deletingPassage.id}`,
         {
-          method: 'DELETE',
-          credentials: 'include',
-          headers: { 'X-Indwell-Request': '1' },
-        }
-      )
+          method: "DELETE",
+          credentials: "include",
+          headers: { "X-Indwell-Request": "1" },
+        },
+      );
 
-      if (!response.ok) throw new Error()
+      if (!response.ok) throw new Error();
 
-      onPassageDeleted(deletingPassage.id)
-      setDeletingPassage(null)
+      onPassageDeleted(deletingPassage.id);
+      setDeletingPassage(null);
     } catch {
-      setError('Unable to delete this passage. Please try again.')
+      setError("Unable to delete this passage. Please try again.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function startMemorizing() {
-    if (!memorizingPassage || startingMemorization) return
+    if (!memorizingPassage || startingMemorization) return;
 
-    setStartingMemorization(true)
-    setError('')
+    setStartingMemorization(true);
+    setError("");
 
     try {
       const response = await fetch(
         `/api/memorization/${memorizingPassage.id}/start`,
         {
-          method: 'POST',
-          credentials: 'include',
+          method: "POST",
+          credentials: "include",
           headers: {
-            'X-Indwell-Request': '1',
+            "X-Indwell-Request": "1",
           },
-        }
-      )
+        },
+      );
 
-      if (!response.ok) throw new Error()
+      if (!response.ok) throw new Error();
 
-      const passageId = memorizingPassage.id
+      const passageId = memorizingPassage.id;
 
-      setStartedPassageIds(current =>
-        current.includes(passageId) ? current : [...current, passageId]
-      )
+      setStartedPassageIds((current) =>
+        current.includes(passageId) ? current : [...current, passageId],
+      );
 
-      setMemorizingPassage(null)
-      navigate(`/memorization/${passageId}`)
+      setMemorizingPassage(null);
+      navigate(`/memorization/${passageId}`);
     } catch {
-      setError('Unable to start memorizing. Please try again.')
+      setError("Unable to start memorizing. Please try again.");
     } finally {
-      setStartingMemorization(false)
+      setStartingMemorization(false);
     }
   }
 
@@ -271,19 +276,19 @@ export default function SavedPassageList({
     <div className="saved-passage-list">
       <div className="saved-passage-search">
         <input
-            type="search"
-            placeholder="Search saved verses..."
-            aria-label="Search saved verses"
-            value={search}
-            onChange={event => setSearch(event.target.value)}
+          type="search"
+          placeholder="Search saved verses..."
+          aria-label="Search saved verses"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
         />
       </div>
 
       <button
         type="button"
         className="saved-verses-back"
-        onClick={() => navigate('/my-verses')}
-        >
+        onClick={() => navigate("/my-verses")}
+      >
         ← Back to My Verses
       </button>
 
@@ -294,7 +299,9 @@ export default function SavedPassageList({
       {passages.length === 0 ? (
         <div className="saved-passage-empty">
           <h2>No saved verses yet</h2>
-          <p>Find a verse you'd like to remember and save it to your collection.</p>
+          <p>
+            Find a verse you'd like to remember and save it to your collection.
+          </p>
         </div>
       ) : filteredPassages.length === 0 ? (
         <div className="saved-passage-empty">
@@ -303,23 +310,23 @@ export default function SavedPassageList({
         </div>
       ) : (
         <div className="saved-passage-cards">
-          {filteredPassages.map(passage => (
+          {filteredPassages.map((passage) => (
             <article
               className="saved-passage-card"
               key={passage.id}
               role="button"
               tabIndex={0}
               onClick={() => {
-                setOpenMenuId(null)
-                setMemorizingPassage(passage)
+                setOpenMenuId(null);
+                setMemorizingPassage(passage);
               }}
-              onKeyDown={event => {
-                if (event.target !== event.currentTarget) return
+              onKeyDown={(event) => {
+                if (event.target !== event.currentTarget) return;
 
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  setOpenMenuId(null)
-                  setMemorizingPassage(passage)
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setOpenMenuId(null);
+                  setMemorizingPassage(passage);
                 }
               }}
             >
@@ -334,8 +341,8 @@ export default function SavedPassageList({
                   <div
                     className="saved-passage-menu-wrapper"
                     ref={openMenuId === passage.id ? menuRef : null}
-                    onClick={event => event.stopPropagation()}
-                    onKeyDown={event => event.stopPropagation()}
+                    onClick={(event) => event.stopPropagation()}
+                    onKeyDown={(event) => event.stopPropagation()}
                   >
                     <button
                       type="button"
@@ -343,8 +350,8 @@ export default function SavedPassageList({
                       aria-label={`Options for ${formatReference(passage)}`}
                       aria-expanded={openMenuId === passage.id}
                       onClick={() =>
-                        setOpenMenuId(current =>
-                          current === passage.id ? null : passage.id
+                        setOpenMenuId((current) =>
+                          current === passage.id ? null : passage.id,
                         )
                       }
                     >
@@ -363,7 +370,9 @@ export default function SavedPassageList({
                         {folderId !== undefined && (
                           <button
                             type="button"
-                            onClick={() => void removeFromCurrentFolder(passage)}
+                            onClick={() =>
+                              void removeFromCurrentFolder(passage)
+                            }
                           >
                             Remove from Folder
                           </button>
@@ -373,9 +382,9 @@ export default function SavedPassageList({
                           type="button"
                           className="saved-passage-delete-option"
                           onClick={() => {
-                            setOpenMenuId(null)
-                            setError('')
-                            setDeletingPassage(passage)
+                            setOpenMenuId(null);
+                            setError("");
+                            setDeletingPassage(passage);
                           }}
                         >
                           Delete
@@ -387,7 +396,7 @@ export default function SavedPassageList({
               </div>
 
               <p className="saved-passage-preview">
-                {passage.text ?? 'Scripture text is currently unavailable.'}
+                {passage.text ?? "Scripture text is currently unavailable."}
               </p>
             </article>
           ))}
@@ -411,7 +420,7 @@ export default function SavedPassageList({
               <div className="save-passage-folders">
                 {folders.length === 0 && <p>No folders created yet.</p>}
 
-                {folders.map(folder => (
+                {folders.map((folder) => (
                   <label className="save-passage-folder" key={folder.id}>
                     <span
                       className="save-passage-folder-color"
@@ -446,7 +455,7 @@ export default function SavedPassageList({
                 disabled={saving || loadingFolders || Boolean(error)}
                 onClick={() => void saveFolderChanges()}
               >
-                {saving ? 'Saving...' : 'Save Changes'}
+                {saving ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </div>
@@ -463,8 +472,8 @@ export default function SavedPassageList({
           >
             <h2 id="delete-passage-title">Delete?</h2>
             <p>
-              Remove {formatReference(deletingPassage)} from All Verses
-              and every folder it's assigned to?
+              Remove {formatReference(deletingPassage)} from All Verses and
+              every folder it's assigned to?
             </p>
 
             {error && <p role="alert">{error}</p>}
@@ -482,14 +491,13 @@ export default function SavedPassageList({
                 disabled={saving}
                 onClick={() => void deletePassage()}
               >
-                {saving ? 'Deleting...' : 'Delete Passage'}
+                {saving ? "Deleting..." : "Delete Passage"}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      
       {memorizingPassage && (
         <div className="folder-modal-backdrop">
           <div
@@ -500,14 +508,14 @@ export default function SavedPassageList({
           >
             <h2 id="start-memorizing-title">
               {startedPassageIds.includes(memorizingPassage.id)
-                ? 'Keep Memorizing?'
-                : 'Start Memorizing?'}
+                ? "Keep Memorizing?"
+                : "Start Memorizing?"}
             </h2>
 
             <p>
               {startedPassageIds.includes(memorizingPassage.id)
-                ? 'Would you like to continue memorizing '
-                : 'Would you like to begin memorizing '}
+                ? "Would you like to continue memorizing "
+                : "Would you like to begin memorizing "}
               <strong>{formatReference(memorizingPassage)}</strong>?
             </p>
 
@@ -528,16 +536,15 @@ export default function SavedPassageList({
                 onClick={() => void startMemorizing()}
               >
                 {startingMemorization
-                  ? 'Loading...'
+                  ? "Loading..."
                   : startedPassageIds.includes(memorizingPassage.id)
-                    ? 'Keep Memorizing'
-                    : 'Start Memorizing'}
+                    ? "Keep Memorizing"
+                    : "Start Memorizing"}
               </button>
             </div>
           </div>
         </div>
       )}
-
     </div>
-  )
+  );
 }

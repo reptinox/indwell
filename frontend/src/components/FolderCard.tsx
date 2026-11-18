@@ -1,13 +1,12 @@
-
-import { useState } from 'react'
+import { useState } from "react";
 
 type FolderCardProps = {
-  name: string
-  color: string
-  onClick: () => void
-  onEdit?: () => void
-  onDelete?: () => void
-}
+  name: string;
+  color: string;
+  onClick: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
+};
 
 export default function FolderCard({
   name,
@@ -16,18 +15,11 @@ export default function FolderCard({
   onEdit,
   onDelete,
 }: FolderCardProps) {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div
-      className="verse-folder-wrapper"
-      style={{ backgroundColor: color }}
-    >
-      <button
-        type="button"
-        className="verse-folder-card"
-        onClick={onClick}
-      >
+    <div className="verse-folder-wrapper" style={{ backgroundColor: color }}>
+      <button type="button" className="verse-folder-card" onClick={onClick}>
         <svg
           width="42"
           height="42"
@@ -52,7 +44,7 @@ export default function FolderCard({
             className="verse-folder-menu-button"
             aria-label={`Options for ${name}`}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(open => !open)}
+            onClick={() => setMenuOpen((open) => !open)}
           >
             ⋯
           </button>
@@ -62,8 +54,8 @@ export default function FolderCard({
               <button
                 type="button"
                 onClick={() => {
-                  setMenuOpen(false)
-                  onEdit()
+                  setMenuOpen(false);
+                  onEdit();
                 }}
               >
                 Edit Folder
@@ -73,8 +65,8 @@ export default function FolderCard({
                 type="button"
                 className="verse-folder-delete-option"
                 onClick={() => {
-                  setMenuOpen(false)
-                  onDelete()
+                  setMenuOpen(false);
+                  onDelete();
                 }}
               >
                 Delete Folder
@@ -84,5 +76,5 @@ export default function FolderCard({
         </div>
       )}
     </div>
-  )
+  );
 }

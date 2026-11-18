@@ -1,5 +1,3 @@
-using System.Net.Mail;
-using Npgsql;
 using backend.Data;
 using backend.Endpoints;
 using backend.Services;
@@ -9,7 +7,6 @@ using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.DataProtection;
 
@@ -232,13 +229,14 @@ app.MapGet("/api/bible/search", async (
         $"?query={Uri.EscapeDataString(q)}&limit=10&offset={offset}";
 
     var response = await client.GetAsync(url);
-
+    if (!response.IsSuccessStatusCode)
+    {
+        return Results.Problem(
+            "Unable to retrieve Scripture right now.",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
     var content = await response.Content.ReadAsStringAsync();
-
-    return Results.Content(
-        content,
-        "application/json"
-    );
+    return Results.Content(content, "application/json");
 });
 
 app.MapGet("/api/bible/chapter", async (
@@ -262,8 +260,13 @@ app.MapGet("/api/bible/chapter", async (
         "?content-type=html&include-notes=false&include-titles=true&include-chapter-numbers=false&include-verse-numbers=true";
 
     var response = await client.GetAsync(url);
+    if (!response.IsSuccessStatusCode)
+    {
+        return Results.Problem(
+            "Unable to retrieve Scripture right now.",
+            statusCode: StatusCodes.Status502BadGateway);
+    }
     var content = await response.Content.ReadAsStringAsync();
-
     return Results.Content(content, "application/json");
 });
 

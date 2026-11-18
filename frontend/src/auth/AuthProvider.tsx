@@ -1,247 +1,238 @@
-
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AuthContext, type User } from './AuthContext'
-import { initializeTimeZone } from '../services/timeZoneService'
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AuthContext, type User } from "./AuthContext";
+import { initializeTimeZone } from "../services/timeZoneService";
 
 async function authRequest(path: string, body?: object) {
   const response = await fetch(`/api/auth/${path}`, {
-    method: 'POST',
-    credentials: 'include',
+    method: "POST",
+    credentials: "include",
     headers: {
-      'Content-Type': 'application/json',
-      'X-Indwell-Request': '1',
+      "Content-Type": "application/json",
+      "X-Indwell-Request": "1",
     },
     body: JSON.stringify(body ?? {}),
-  })
+  });
 
   if (!response.ok) {
-    const data = await response.json().catch(() => null)
+    const data = await response.json().catch(() => null);
     throw new Error(
-      data?.message ?? 'Unable to complete the request. Please try again.'
-    )
+      data?.message ?? "Unable to complete the request. Please try again.",
+    );
   }
 
-  return response
+  return response;
 }
 
 async function getSession(signal?: AbortSignal): Promise<User | null> {
-  const response = await fetch('/api/auth/me', {
-    credentials: 'include',
+  const response = await fetch("/api/auth/me", {
+    credentials: "include",
     signal,
-  })
+  });
 
-  if (response.status === 401) return null
+  if (response.status === 401) return null;
   if (!response.ok) {
-    throw new Error('Unable to restore your session.')
+    throw new Error("Unable to restore your session.");
   }
 
-  return response.json()
+  return response.json();
 }
 
-export default function AuthProvider({
-  children,
-}: {
-  children: ReactNode
-}) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+export default function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // Prevent stale async responses from updating authentication state.
-  const generation = useRef(0)
+  const generation = useRef(0);
 
   // Serialize authentication changes and time zone initialization.
-  const operationQueue = useRef<Promise<void>>(Promise.resolve())
+  const operationQueue = useRef<Promise<void>>(Promise.resolve());
 
   function enqueue<T>(operation: () => Promise<T>): Promise<T> {
-    const result = operationQueue.current.then(operation)
+    const result = operationQueue.current.then(operation);
 
     operationQueue.current = result.then(
       () => undefined,
-      () => undefined
-    )
+      () => undefined,
+    );
 
-    return result
+    return result;
   }
 
   async function initializeUserTimeZone(
-    authenticatedUser: User
+    authenticatedUser: User,
   ): Promise<User> {
     if (authenticatedUser.timeZoneId) {
-      return authenticatedUser
+      return authenticatedUser;
     }
 
     try {
-      const timeZoneId = await initializeTimeZone()
+      const timeZoneId = await initializeTimeZone();
 
       return {
         ...authenticatedUser,
         timeZoneId,
-      }
+      };
     } catch (error) {
-      console.error('Unable to initialize time zone:', error)
-      return authenticatedUser
+      console.error("Unable to initialize time zone:", error);
+      return authenticatedUser;
     }
   }
 
   // Restore an existing session when the application starts.
   useEffect(() => {
-    const controller = new AbortController()
-    const currentGeneration = ++generation.current
+    const controller = new AbortController();
+    const currentGeneration = ++generation.current;
 
     void enqueue(async () => {
       try {
-        if (controller.signal.aborted) return
+        if (controller.signal.aborted) return;
 
-        const sessionUser = await getSession(controller.signal)
+        const sessionUser = await getSession(controller.signal);
 
         if (
           controller.signal.aborted ||
           currentGeneration !== generation.current
         ) {
-          return
+          return;
         }
 
         const initializedUser = sessionUser
           ? await initializeUserTimeZone(sessionUser)
-          : null
+          : null;
 
         if (
           controller.signal.aborted ||
           currentGeneration !== generation.current
         ) {
-          return
+          return;
         }
 
-        setUser(initializedUser)
-        setError('')
+        setUser(initializedUser);
+        setError("");
       } catch {
         if (
           !controller.signal.aborted &&
           currentGeneration === generation.current
         ) {
           setError(
-            'Unable to connect. Check that the server is running and try again.'
-          )
+            "Unable to connect. Check that the server is running and try again.",
+          );
         }
       } finally {
         if (
           !controller.signal.aborted &&
           currentGeneration === generation.current
         ) {
-          setLoading(false)
+          setLoading(false);
         }
       }
-    })
+    });
 
-    return () => controller.abort()
-  }, [])
+    return () => controller.abort();
+  }, []);
 
   async function refresh() {
-    const currentGeneration = ++generation.current
+    const currentGeneration = ++generation.current;
 
     return enqueue(async () => {
-      setLoading(true)
-      setError('')
+      setLoading(true);
+      setError("");
 
       try {
-        const sessionUser = await getSession()
+        const sessionUser = await getSession();
 
         const initializedUser = sessionUser
           ? await initializeUserTimeZone(sessionUser)
-          : null
+          : null;
 
-        if (currentGeneration !== generation.current) return
+        if (currentGeneration !== generation.current) return;
 
-        setUser(initializedUser)
+        setUser(initializedUser);
       } catch {
         if (currentGeneration === generation.current) {
           setError(
-            'Unable to connect. Check that the server is running and try again.'
-          )
+            "Unable to connect. Check that the server is running and try again.",
+          );
         }
       } finally {
         if (currentGeneration === generation.current) {
-          setLoading(false)
+          setLoading(false);
         }
       }
-    })
+    });
   }
 
-  
   async function authenticate(email: string, password: string) {
-    const currentGeneration = ++generation.current
+    const currentGeneration = ++generation.current;
 
     return enqueue(async () => {
-      const response = await authRequest('login', {
+      const response = await authRequest("login", {
         email,
         password,
-      })
+      });
 
-      const authenticatedUser: User = await response.json()
+      const authenticatedUser: User = await response.json();
 
-      const initializedUser =
-        await initializeUserTimeZone(authenticatedUser)
+      const initializedUser = await initializeUserTimeZone(authenticatedUser);
 
-      if (currentGeneration !== generation.current) return
+      if (currentGeneration !== generation.current) return;
 
-      setUser(initializedUser)
-      setError('')
-    })
+      setUser(initializedUser);
+      setError("");
+    });
   }
 
   async function demoLogin() {
-    const currentGeneration = ++generation.current
+    const currentGeneration = ++generation.current;
 
     return enqueue(async () => {
-      const response = await authRequest('demo')
-      const authenticatedUser: User = await response.json()
+      const response = await authRequest("demo");
+      const authenticatedUser: User = await response.json();
 
-      const initializedUser =
-        await initializeUserTimeZone(authenticatedUser)
+      const initializedUser = await initializeUserTimeZone(authenticatedUser);
 
-      if (currentGeneration !== generation.current) return
+      if (currentGeneration !== generation.current) return;
 
-      setUser(initializedUser)
-      setError('')
-    })
+      setUser(initializedUser);
+      setError("");
+    });
   }
 
   async function register(email: string, password: string) {
-    await authRequest('register', {
+    await authRequest("register", {
       email,
       password,
-    })
+    });
   }
 
   async function resendVerification(email: string) {
-    await authRequest('resend-verification', {
+    await authRequest("resend-verification", {
       email,
-    })
+    });
   }
 
-
   async function logout() {
-    const currentGeneration = ++generation.current
+    const currentGeneration = ++generation.current;
 
     return enqueue(async () => {
-      await authRequest('logout')
+      await authRequest("logout");
 
-      if (currentGeneration !== generation.current) return
+      if (currentGeneration !== generation.current) return;
 
-      setUser(null)
-      setError('')
-    })
+      setUser(null);
+      setError("");
+    });
   }
 
   function updateUser(updatedUser: User) {
-    setUser(previous => {
+    setUser((previous) => {
       if (!previous || previous.id !== updatedUser.id) {
-        return previous
+        return previous;
       }
 
-      return updatedUser
-    })
+      return updatedUser;
+    });
   }
 
   return (
@@ -261,5 +252,5 @@ export default function AuthProvider({
     >
       {children}
     </AuthContext.Provider>
-  )
+  );
 }

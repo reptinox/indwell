@@ -1,19 +1,18 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 
 interface VerseFolder {
-  id: number
-  name: string
-  color: string
+  id: number;
+  name: string;
+  color: string;
 }
 
 interface SavePassageDialogProps {
-  verseId: string
-  endVerse?: number
-  reference: string
-  translation: string
-  onClose: () => void
-  onSaved?: () => void
+  verseId: string;
+  endVerse?: number;
+  reference: string;
+  translation: string;
+  onClose: () => void;
+  onSaved?: () => void;
 }
 
 export default function SavePassageDialog({
@@ -24,66 +23,66 @@ export default function SavePassageDialog({
   onClose,
   onSaved,
 }: SavePassageDialogProps) {
-  const [folders, setFolders] = useState<VerseFolder[]>([])
-  const [selectedFolders, setSelectedFolders] = useState<number[]>([])
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+  const [folders, setFolders] = useState<VerseFolder[]>([]);
+  const [selectedFolders, setSelectedFolders] = useState<number[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController()
+    const controller = new AbortController();
 
     async function loadFolders() {
       try {
-        const response = await fetch('/api/verse-folders', {
-          credentials: 'include',
+        const response = await fetch("/api/verse-folders", {
+          credentials: "include",
           signal: controller.signal,
-        })
+        });
 
         if (!response.ok) {
-          throw new Error('Unable to load folders.')
+          throw new Error("Unable to load folders.");
         }
 
-        const data: VerseFolder[] = await response.json()
-        setFolders(data)
+        const data: VerseFolder[] = await response.json();
+        setFolders(data);
       } catch (err) {
         if (!controller.signal.aborted) {
-          setError('Unable to load folders. Please try again.')
+          setError("Unable to load folders. Please try again.");
         }
       } finally {
         if (!controller.signal.aborted) {
-          setLoading(false)
+          setLoading(false);
         }
       }
     }
 
-    loadFolders()
+    loadFolders();
 
-    return () => controller.abort()
-  }, [])
+    return () => controller.abort();
+  }, []);
 
   function toggleFolder(folderId: number) {
-    setSelectedFolders(current =>
+    setSelectedFolders((current) =>
       current.includes(folderId)
-        ? current.filter(id => id !== folderId)
-        : [...current, folderId]
-    )
+        ? current.filter((id) => id !== folderId)
+        : [...current, folderId],
+    );
   }
 
   async function savePassage() {
-    if (saving || loading) return
+    if (saving || loading) return;
 
-    const parts = verseId.split('.')
+    const parts = verseId.split(".");
 
     if (parts.length !== 3) {
-      setError('Invalid Scripture reference.')
-      return
+      setError("Invalid Scripture reference.");
+      return;
     }
 
-    const book = parts[0]
-    const chapter = Number(parts[1])
-    const verse = Number(parts[2])
-    const lastVerse = endVerse ?? verse
+    const book = parts[0];
+    const chapter = Number(parts[1]);
+    const verse = Number(parts[2]);
+    const lastVerse = endVerse ?? verse;
 
     if (
       !book ||
@@ -94,20 +93,20 @@ export default function SavePassageDialog({
       verse < 1 ||
       lastVerse < verse
     ) {
-      setError('Invalid Scripture reference.')
-      return
+      setError("Invalid Scripture reference.");
+      return;
     }
 
-    setSaving(true)
-    setError('')
+    setSaving(true);
+    setError("");
 
     try {
-      const response = await fetch('/api/saved-passages', {
-        method: 'POST',
-        credentials: 'include',
+      const response = await fetch("/api/saved-passages", {
+        method: "POST",
+        credentials: "include",
         headers: {
-          'Content-Type': 'application/json',
-          'X-Indwell-Request': '1',
+          "Content-Type": "application/json",
+          "X-Indwell-Request": "1",
         },
         body: JSON.stringify({
           book,
@@ -118,18 +117,18 @@ export default function SavePassageDialog({
           translation,
           folderIds: selectedFolders,
         }),
-      })
+      });
 
       if (!response.ok) {
-        throw new Error('Unable to save passage.')
+        throw new Error("Unable to save passage.");
       }
 
-      onSaved?.()
-      onClose()
+      onSaved?.();
+      onClose();
     } catch {
-      setError('Unable to save this verse. Please try again.')
+      setError("Unable to save this verse. Please try again.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
@@ -161,19 +160,14 @@ export default function SavePassageDialog({
           </p>
         ) : (
           <div className="save-passage-folders">
-            {folders.map(folder => (
-              <label
-                className="save-passage-folder"
-                key={folder.id}
-              >
+            {folders.map((folder) => (
+              <label className="save-passage-folder" key={folder.id}>
                 <span
                   className="save-passage-folder-color"
                   style={{ backgroundColor: folder.color }}
                 />
 
-                <span className="save-passage-folder-name">
-                  {folder.name}
-                </span>
+                <span className="save-passage-folder-name">{folder.name}</span>
 
                 <input
                   type="checkbox"
@@ -193,11 +187,7 @@ export default function SavePassageDialog({
         )}
 
         <div className="folder-form-actions">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-          >
+          <button type="button" onClick={onClose} disabled={saving}>
             Cancel
           </button>
 
@@ -206,10 +196,10 @@ export default function SavePassageDialog({
             onClick={savePassage}
             disabled={saving || loading || Boolean(error)}
           >
-            {saving ? 'Saving...' : 'Save Passage'}
+            {saving ? "Saving..." : "Save Passage"}
           </button>
         </div>
       </div>
     </div>
-  )
+  );
 }

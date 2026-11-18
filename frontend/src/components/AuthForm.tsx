@@ -1,13 +1,9 @@
-import { useState } from 'react'
-import { Link, Navigate } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext'
-import ProfileIcon from '../assets/ProfileIcon.png'
+import { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
+import ProfileIcon from "../assets/ProfileIcon.png";
 
-export default function AuthForm({
-  signup = false,
-}: {
-  signup?: boolean
-}) {
+export default function AuthForm({ signup = false }: { signup?: boolean }) {
   const {
     user,
     loading,
@@ -15,100 +11,100 @@ export default function AuthForm({
     demoLogin,
     register,
     resendVerification,
-  } = useAuth()
+  } = useAuth();
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [registered, setRegistered] = useState(false)
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [registered, setRegistered] = useState(false);
 
   if (loading) {
     return (
       <main className="auth-page">
         <p role="status">Loading your account…</p>
       </main>
-    )
+    );
   }
 
-  if (user) return <Navigate to="/profile" replace />
+  if (user) return <Navigate to="/profile" replace />;
 
   async function submit(event: React.SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (busy) return
+    event.preventDefault();
+    if (busy) return;
 
-    setError('')
-    setMessage('')
+    setError("");
+    setMessage("");
 
     if (signup && password !== confirmPassword) {
-      setError('Passwords do not match.')
-      return
+      setError("Passwords do not match.");
+      return;
     }
 
-    setBusy(true)
+    setBusy(true);
 
     try {
       if (signup) {
-        await register(email, password)
-        setRegistered(true)
-        setPassword('')
-        setConfirmPassword('')
+        await register(email, password);
+        setRegistered(true);
+        setPassword("");
+        setConfirmPassword("");
       } else {
-        await authenticate(email, password)
+        await authenticate(email, password);
       }
     } catch (error) {
       setError(
         error instanceof Error
           ? error.message
-          : 'Unable to connect. Please try again.'
-      )
+          : "Unable to connect. Please try again.",
+      );
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   async function openDemo() {
-    if (busy) return
+    if (busy) return;
 
-    setBusy(true)
-    setError('')
-    setMessage('')
+    setBusy(true);
+    setError("");
+    setMessage("");
 
     try {
-      await demoLogin()
+      await demoLogin();
     } catch (error) {
       setError(
         error instanceof Error
           ? error.message
-          : 'Unable to open the demo account. Please try again.'
-      )
+          : "Unable to open the demo account. Please try again.",
+      );
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
   async function resend() {
-    if (busy) return
+    if (busy) return;
 
-    setBusy(true)
-    setError('')
-    setMessage('')
+    setBusy(true);
+    setError("");
+    setMessage("");
 
     try {
-      await resendVerification(email)
+      await resendVerification(email);
       setMessage(
-        'If your registration is eligible, another verification email will be sent.'
-      )
+        "If your registration is eligible, another verification email will be sent.",
+      );
     } catch (error) {
       setError(
         error instanceof Error
           ? error.message
-          : 'Unable to resend verification email.'
-      )
+          : "Unable to resend verification email.",
+      );
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
@@ -124,13 +120,13 @@ export default function AuthForm({
             <h1>Check Your Email</h1>
 
             <p>
-              If your registration can be completed, we've sent a
-              verification link to <strong>{email}</strong>.
+              If your registration can be completed, we've sent a verification
+              link to <strong>{email}</strong>.
             </p>
 
             <p>
-              Open the email and follow the link to verify your
-              address before logging in.
+              Open the email and follow the link to verify your address before
+              logging in.
             </p>
           </div>
 
@@ -152,7 +148,7 @@ export default function AuthForm({
             onClick={resend}
             disabled={busy}
           >
-            {busy ? 'Please wait…' : 'Resend Verification Email'}
+            {busy ? "Please wait…" : "Resend Verification Email"}
           </button>
 
           <p className="auth-switch">
@@ -164,9 +160,9 @@ export default function AuthForm({
               type="button"
               className="auth-text-button"
               onClick={() => {
-                setRegistered(false)
-                setMessage('')
-                setError('')
+                setRegistered(false);
+                setMessage("");
+                setError("");
               }}
               disabled={busy}
             >
@@ -175,7 +171,7 @@ export default function AuthForm({
           </p>
         </div>
       </main>
-    )
+    );
   }
 
   return (
@@ -191,14 +187,12 @@ export default function AuthForm({
             <img src={ProfileIcon} alt="" />
           </div>
 
-          <h1 id="auth-title">
-            {signup ? 'Sign Up' : 'Log In'}
-          </h1>
+          <h1 id="auth-title">{signup ? "Sign Up" : "Log In"}</h1>
 
           <p>
             {signup
               ? "Begin keeping God's Word close."
-              : 'Welcome back. Pick up where you left off.'}
+              : "Welcome back. Pick up where you left off."}
           </p>
         </div>
 
@@ -210,7 +204,7 @@ export default function AuthForm({
             maxLength={254}
             placeholder="you@example.com"
             value={email}
-            onChange={event => setEmail(event.target.value)}
+            onChange={(event) => setEmail(event.target.value)}
             required
             disabled={busy}
           />
@@ -220,15 +214,13 @@ export default function AuthForm({
           Password
           <input
             type="password"
-            autoComplete={signup ? 'new-password' : 'current-password'}
+            autoComplete={signup ? "new-password" : "current-password"}
             minLength={signup ? 8 : undefined}
             maxLength={128}
-            placeholder={
-              signup ? 'Create a password' : 'Enter your password'
-            }
-            aria-describedby={signup ? 'password-hint' : undefined}
+            placeholder={signup ? "Create a password" : "Enter your password"}
+            aria-describedby={signup ? "password-hint" : undefined}
             value={password}
-            onChange={event => setPassword(event.target.value)}
+            onChange={(event) => setPassword(event.target.value)}
             required
             disabled={busy}
           />
@@ -248,9 +240,7 @@ export default function AuthForm({
                 maxLength={128}
                 placeholder="Re-enter your password"
                 value={confirmPassword}
-                onChange={event =>
-                  setConfirmPassword(event.target.value)
-                }
+                onChange={(event) => setConfirmPassword(event.target.value)}
                 required
                 disabled={busy}
               />
@@ -264,16 +254,8 @@ export default function AuthForm({
           </p>
         )}
 
-        <button
-          className="auth-submit"
-          type="submit"
-          disabled={busy}
-        >
-          {busy
-            ? 'Please wait…'
-            : signup
-              ? 'Create Account'
-              : 'Log In'}
+        <button className="auth-submit" type="submit" disabled={busy}>
+          {busy ? "Please wait…" : signup ? "Create Account" : "Log In"}
         </button>
 
         <button
@@ -282,19 +264,17 @@ export default function AuthForm({
           onClick={openDemo}
           disabled={busy}
         >
-          {busy ? 'Please wait…' : 'Demo Account'}
+          {busy ? "Please wait…" : "Demo Account"}
         </button>
 
         <p className="auth-switch">
-          {signup
-            ? 'Already have an account? '
-            : 'Need an account? '}
+          {signup ? "Already have an account? " : "Need an account? "}
 
-          <Link to={signup ? '/login' : '/signup'}>
-            {signup ? 'Log In' : 'Sign Up'}
+          <Link to={signup ? "/login" : "/signup"}>
+            {signup ? "Log In" : "Sign Up"}
           </Link>
         </p>
       </form>
     </main>
-  )
+  );
 }

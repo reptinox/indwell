@@ -1,6 +1,5 @@
-
-import { useEffect, useState } from "react"
-import TimeSelector from "../components/TimeSelector"
+import { useEffect, useState } from "react";
+import TimeSelector from "../components/TimeSelector";
 import {
   getWeeklyCommitments,
   createWeeklyCommitment,
@@ -8,7 +7,7 @@ import {
   deleteWeeklyCommitment,
   type WeeklyCommitment,
   type WeeklyCommitmentRequest,
-} from "../services/weeklyCommitmentService"
+} from "../services/weeklyCommitmentService";
 import {
   getOneTimeCommitments,
   createOneTimeCommitment,
@@ -16,11 +15,11 @@ import {
   deleteOneTimeCommitment,
   type OneTimeCommitment,
   type OneTimeCommitmentRequest,
-} from "../services/oneTimeCommitmentService"
+} from "../services/oneTimeCommitmentService";
 
 type ScheduleProps = {
-  onBack: () => void
-}
+  onBack: () => void;
+};
 
 const weekdays = [
   { label: "Sun", value: 0 },
@@ -30,355 +29,341 @@ const weekdays = [
   { label: "Thu", value: 4 },
   { label: "Fri", value: 5 },
   { label: "Sat", value: 6 },
-]
+];
 
 const emptyCommitment: WeeklyCommitmentRequest = {
   name: "",
   daysOfWeek: [],
   startTime: "09:00",
   endTime: "10:00",
-}
+};
 
 const emptyOneTimeCommitment: OneTimeCommitmentRequest = {
   name: "",
   date: "",
   startTime: "09:00",
   endTime: "10:00",
-}
+};
 
 export default function Schedule({ onBack }: ScheduleProps) {
-  const [commitments, setCommitments] = useState<WeeklyCommitment[]>([])
+  const [commitments, setCommitments] = useState<WeeklyCommitment[]>([]);
   const [form, setForm] = useState<WeeklyCommitmentRequest>({
     ...emptyCommitment,
     daysOfWeek: [],
-  })
-  const [editingId, setEditingId] = useState<number | null>(null)
-  const [showForm, setShowForm] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState("")
-  const [message, setMessage] = useState("")
-  const [oneTimeCommitments, setOneTimeCommitments] = useState<OneTimeCommitment[]>([])
+  });
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [oneTimeCommitments, setOneTimeCommitments] = useState<
+    OneTimeCommitment[]
+  >([]);
   const [oneTimeForm, setOneTimeForm] = useState<OneTimeCommitmentRequest>({
-  ...emptyOneTimeCommitment,
-  })
-  const [editingOneTimeId, setEditingOneTimeId] = useState<number | null>(null)
-  const [showOneTimeForm, setShowOneTimeForm] = useState(false)
-  const [loadingOneTime, setLoadingOneTime] = useState(true)
-  const [savingOneTime, setSavingOneTime] = useState(false)
-  const [oneTimeError, setOneTimeError] = useState("")
-  const [oneTimeMessage, setOneTimeMessage] = useState("")
+    ...emptyOneTimeCommitment,
+  });
+  const [editingOneTimeId, setEditingOneTimeId] = useState<number | null>(null);
+  const [showOneTimeForm, setShowOneTimeForm] = useState(false);
+  const [loadingOneTime, setLoadingOneTime] = useState(true);
+  const [savingOneTime, setSavingOneTime] = useState(false);
+  const [oneTimeError, setOneTimeError] = useState("");
+  const [oneTimeMessage, setOneTimeMessage] = useState("");
 
   useEffect(() => {
     async function load() {
       try {
-        const saved = await getWeeklyCommitments()
-        setCommitments(saved)
+        const saved = await getWeeklyCommitments();
+        setCommitments(saved);
       } catch {
-        setError("Unable to load your schedule.")
+        setError("Unable to load your schedule.");
       } finally {
-        setLoading(false)
+        setLoading(false);
       }
     }
 
-    void load()
-  }, [])
-  
+    void load();
+  }, []);
+
   useEffect(() => {
-    let active = true
-    let refreshing = false
+    let active = true;
+    let refreshing = false;
 
     async function loadOneTime(initialLoad = false) {
-        if (refreshing) return
+      if (refreshing) return;
 
-        refreshing = true
+      refreshing = true;
 
-        try {
-        const saved = await getOneTimeCommitments()
+      try {
+        const saved = await getOneTimeCommitments();
 
         if (active) {
-            setOneTimeCommitments(saved)
-            if (initialLoad) setOneTimeError("")
+          setOneTimeCommitments(saved);
+          if (initialLoad) setOneTimeError("");
         }
-        } catch {
+      } catch {
         if (active && initialLoad) {
-            setOneTimeError("Unable to load your one-time commitments.")
+          setOneTimeError("Unable to load your one-time commitments.");
         }
-        } finally {
-        refreshing = false
+      } finally {
+        refreshing = false;
 
         if (active && initialLoad) {
-            setLoadingOneTime(false)
+          setLoadingOneTime(false);
         }
-        }
+      }
     }
 
-    void loadOneTime(true)
+    void loadOneTime(true);
 
     const interval = window.setInterval(() => {
-        void loadOneTime()
-    }, 30_000)
+      void loadOneTime();
+    }, 30_000);
 
     return () => {
-        active = false
-        window.clearInterval(interval)
-    }
-  }, [])
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
 
   function toggleDay(day: number) {
-    setForm(previous => ({
+    setForm((previous) => ({
       ...previous,
       daysOfWeek: previous.daysOfWeek.includes(day)
-        ? previous.daysOfWeek.filter(d => d !== day)
+        ? previous.daysOfWeek.filter((d) => d !== day)
         : [...previous.daysOfWeek, day],
-    }))
+    }));
   }
 
   function startAdding() {
-    setEditingId(null)
-    setForm({ ...emptyCommitment, daysOfWeek: [] })
-    setError("")
-    setMessage("")
-    setShowForm(true)
+    setEditingId(null);
+    setForm({ ...emptyCommitment, daysOfWeek: [] });
+    setError("");
+    setMessage("");
+    setShowForm(true);
   }
 
   function startEditing(commitment: WeeklyCommitment) {
-    setEditingId(commitment.id)
+    setEditingId(commitment.id);
     setForm({
       name: commitment.name,
       daysOfWeek: [...commitment.daysOfWeek],
       startTime: commitment.startTime,
       endTime: commitment.endTime,
-    })
-    setError("")
-    setMessage("")
-    setShowForm(true)
+    });
+    setError("");
+    setMessage("");
+    setShowForm(true);
   }
 
   function cancelEditing() {
-    setShowForm(false)
-    setEditingId(null)
-    setError("")
+    setShowForm(false);
+    setEditingId(null);
+    setError("");
   }
 
   async function saveCommitment() {
     if (!form.name.trim()) {
-      setError("Please enter a commitment name.")
-      return
+      setError("Please enter a commitment name.");
+      return;
     }
 
     if (form.daysOfWeek.length === 0) {
-      setError("Please select at least one weekday.")
-      return
+      setError("Please select at least one weekday.");
+      return;
     }
 
     if (form.startTime >= form.endTime) {
-      setError("End time must be after start time.")
-      return
+      setError("End time must be after start time.");
+      return;
     }
 
-    setSaving(true)
-    setError("")
-    setMessage("")
+    setSaving(true);
+    setError("");
+    setMessage("");
 
     try {
       const request = {
         ...form,
         name: form.name.trim(),
         daysOfWeek: [...form.daysOfWeek].sort((a, b) => a - b),
-      }
+      };
 
       if (editingId !== null) {
-        const updated = await updateWeeklyCommitment(
-          editingId,
-          request
-        )
+        const updated = await updateWeeklyCommitment(editingId, request);
 
-        setCommitments(previous =>
-          previous.map(c => c.id === editingId ? updated : c)
-        )
-        setMessage("Commitment updated.")
+        setCommitments((previous) =>
+          previous.map((c) => (c.id === editingId ? updated : c)),
+        );
+        setMessage("Commitment updated.");
       } else {
-        const created = await createWeeklyCommitment(request)
-        setCommitments(previous => [...previous, created])
-        setMessage("Commitment added.")
+        const created = await createWeeklyCommitment(request);
+        setCommitments((previous) => [...previous, created]);
+        setMessage("Commitment added.");
       }
 
-      setShowForm(false)
-      setEditingId(null)
+      setShowForm(false);
+      setEditingId(null);
     } catch {
-      setError("Unable to save commitment. Please try again.")
+      setError("Unable to save commitment. Please try again.");
     } finally {
-      setSaving(false)
+      setSaving(false);
     }
   }
 
   async function removeCommitment(id: number) {
-    if (!window.confirm("Delete this commitment?")) return
+    if (!window.confirm("Delete this commitment?")) return;
 
-    setError("")
-    setMessage("")
+    setError("");
+    setMessage("");
 
     try {
-      await deleteWeeklyCommitment(id)
-      setCommitments(previous => previous.filter(c => c.id !== id))
-      setMessage("Commitment deleted.")
+      await deleteWeeklyCommitment(id);
+      setCommitments((previous) => previous.filter((c) => c.id !== id));
+      setMessage("Commitment deleted.");
     } catch {
-      setError("Unable to delete commitment.")
+      setError("Unable to delete commitment.");
     }
   }
 
   function formatTime(time: string) {
-    const [hour, minute] = time.split(":").map(Number)
-    const displayHour = hour % 12 || 12
-    return `${displayHour}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}`
+    const [hour, minute] = time.split(":").map(Number);
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${String(minute).padStart(2, "0")} ${hour >= 12 ? "PM" : "AM"}`;
   }
 
   function formatDays(days: number[]) {
     return weekdays
-      .filter(day => days.includes(day.value))
-      .map(day => day.label)
-      .join(", ")
+      .filter((day) => days.includes(day.value))
+      .map((day) => day.label)
+      .join(", ");
   }
 
-  
-    function startAddingOneTime() {
-    setEditingOneTimeId(null)
-    setOneTimeForm({ ...emptyOneTimeCommitment })
-    setOneTimeError("")
-    setOneTimeMessage("")
-    setShowOneTimeForm(true)
-    }
+  function startAddingOneTime() {
+    setEditingOneTimeId(null);
+    setOneTimeForm({ ...emptyOneTimeCommitment });
+    setOneTimeError("");
+    setOneTimeMessage("");
+    setShowOneTimeForm(true);
+  }
 
-    function startEditingOneTime(commitment: OneTimeCommitment) {
-    setEditingOneTimeId(commitment.id)
+  function startEditingOneTime(commitment: OneTimeCommitment) {
+    setEditingOneTimeId(commitment.id);
     setOneTimeForm({
-        name: commitment.name,
-        date: commitment.date,
-        startTime: commitment.startTime,
-        endTime: commitment.endTime,
-    })
-    setOneTimeError("")
-    setOneTimeMessage("")
-    setShowOneTimeForm(true)
-    }
+      name: commitment.name,
+      date: commitment.date,
+      startTime: commitment.startTime,
+      endTime: commitment.endTime,
+    });
+    setOneTimeError("");
+    setOneTimeMessage("");
+    setShowOneTimeForm(true);
+  }
 
-    function cancelOneTimeEditing() {
-    setShowOneTimeForm(false)
-    setEditingOneTimeId(null)
-    setOneTimeError("")
-    }
+  function cancelOneTimeEditing() {
+    setShowOneTimeForm(false);
+    setEditingOneTimeId(null);
+    setOneTimeError("");
+  }
 
-    async function saveOneTimeCommitment() {
+  async function saveOneTimeCommitment() {
     if (!oneTimeForm.name.trim()) {
-        setOneTimeError("Please enter a commitment name.")
-        return
+      setOneTimeError("Please enter a commitment name.");
+      return;
     }
 
     if (!oneTimeForm.date) {
-        setOneTimeError("Please select a date.")
-        return
+      setOneTimeError("Please select a date.");
+      return;
     }
 
     if (oneTimeForm.startTime >= oneTimeForm.endTime) {
-        setOneTimeError("End time must be after start time.")
-        return
+      setOneTimeError("End time must be after start time.");
+      return;
     }
 
-    setSavingOneTime(true)
-    setOneTimeError("")
-    setOneTimeMessage("")
+    setSavingOneTime(true);
+    setOneTimeError("");
+    setOneTimeMessage("");
 
     try {
-        const request = {
+      const request = {
         ...oneTimeForm,
         name: oneTimeForm.name.trim(),
-        }
+      };
 
-        if (editingOneTimeId !== null) {
+      if (editingOneTimeId !== null) {
         const updated = await updateOneTimeCommitment(
-            editingOneTimeId,
-            request
-        )
+          editingOneTimeId,
+          request,
+        );
 
-        setOneTimeCommitments(previous =>
-            previous.map(c =>
-            c.id === editingOneTimeId ? updated : c
-            )
-        )
+        setOneTimeCommitments((previous) =>
+          previous.map((c) => (c.id === editingOneTimeId ? updated : c)),
+        );
 
-        setOneTimeMessage("Commitment updated.")
-        } else {
-        const created = await createOneTimeCommitment(request)
+        setOneTimeMessage("Commitment updated.");
+      } else {
+        const created = await createOneTimeCommitment(request);
 
-        setOneTimeCommitments(previous => [...previous, created])
-        setOneTimeMessage("Commitment added.")
-        }
+        setOneTimeCommitments((previous) => [...previous, created]);
+        setOneTimeMessage("Commitment added.");
+      }
 
-        setShowOneTimeForm(false)
-        setEditingOneTimeId(null)
+      setShowOneTimeForm(false);
+      setEditingOneTimeId(null);
     } catch (error) {
-        setOneTimeError(
-            error instanceof Error
-                ? error.message
-                : "Unable to save commitment. Please try again."
-        )
+      setOneTimeError(
+        error instanceof Error
+          ? error.message
+          : "Unable to save commitment. Please try again.",
+      );
     } finally {
-        setSavingOneTime(false)
+      setSavingOneTime(false);
     }
-    }
+  }
 
-    async function removeOneTimeCommitment(id: number) {
-    if (!window.confirm("Delete this commitment?")) return
+  async function removeOneTimeCommitment(id: number) {
+    if (!window.confirm("Delete this commitment?")) return;
 
-    setOneTimeError("")
-    setOneTimeMessage("")
+    setOneTimeError("");
+    setOneTimeMessage("");
 
     try {
-        await deleteOneTimeCommitment(id)
+      await deleteOneTimeCommitment(id);
 
-        setOneTimeCommitments(previous =>
-        previous.filter(c => c.id !== id)
-        )
+      setOneTimeCommitments((previous) => previous.filter((c) => c.id !== id));
 
-        setOneTimeMessage("Commitment deleted.")
+      setOneTimeMessage("Commitment deleted.");
     } catch {
-        setOneTimeError("Unable to delete commitment.")
+      setOneTimeError("Unable to delete commitment.");
     }
-    }
+  }
 
-    function formatDate(date: string) {
-    const [year, month, day] = date.split("-").map(Number)
+  function formatDate(date: string) {
+    const [year, month, day] = date.split("-").map(Number);
 
-    return new Date(year, month - 1, day).toLocaleDateString(
-        "en-US",
-        {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-        }
-    )
-    }
-
+    return new Date(year, month - 1, day).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
 
   return (
     <>
       <h1>Schedule</h1>
 
       <div className="profile-detail-card">
-        <button
-          className="profile-back"
-          type="button"
-          onClick={onBack}
-        >
+        <button className="profile-back" type="button" onClick={onBack}>
           ←
         </button>
 
         <h2>Your Schedule</h2>
 
         <p className="schedule-description">
-          Add commitments so Indwell knows when you're busy
-          and can plan reminders around your schedule.
+          Add commitments so Indwell knows when you're busy and can plan
+          reminders around your schedule.
         </p>
 
         <div className="schedule-section">
@@ -398,54 +383,52 @@ export default function Schedule({ onBack }: ScheduleProps) {
 
           {loading && <p>Loading your schedule...</p>}
 
-          {error && <p role="alert" className="schedule-error">{error}</p>}
-          {message && <p role="status" className="schedule-message">{message}</p>}
+          {error && (
+            <p role="alert" className="schedule-error">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p role="status" className="schedule-message">
+              {message}
+            </p>
+          )}
 
           {!loading && commitments.length === 0 && !showForm && (
-            <p className="schedule-empty">
-              No weekly commitments yet.
-            </p>
+            <p className="schedule-empty">No weekly commitments yet.</p>
           )}
 
           {showForm && (
             <div className="schedule-form">
               <h4>
-                {editingId !== null
-                  ? "Edit Commitment"
-                  : "New Commitment"}
+                {editingId !== null ? "Edit Commitment" : "New Commitment"}
               </h4>
 
-              <label htmlFor="commitment-name">
-                Commitment Name
-              </label>
+              <label htmlFor="commitment-name">Commitment Name</label>
               <input
                 id="commitment-name"
                 type="text"
                 maxLength={100}
                 placeholder="e.g. Classes, Work, Practice"
                 value={form.name}
-                onChange={e =>
-                  setForm(previous => ({
+                onChange={(e) =>
+                  setForm((previous) => ({
                     ...previous,
                     name: e.target.value,
                   }))
                 }
               />
 
-              <span className="schedule-field-label">
-                Repeats On
-              </span>
+              <span className="schedule-field-label">Repeats On</span>
 
               <div className="schedule-weekdays">
-                {weekdays.map(day => (
+                {weekdays.map((day) => (
                   <button
                     key={day.value}
                     type="button"
                     aria-pressed={form.daysOfWeek.includes(day.value)}
                     className={
-                      form.daysOfWeek.includes(day.value)
-                        ? "selected"
-                        : ""
+                      form.daysOfWeek.includes(day.value) ? "selected" : ""
                     }
                     onClick={() => toggleDay(day.value)}
                   >
@@ -458,8 +441,8 @@ export default function Schedule({ onBack }: ScheduleProps) {
                 <TimeSelector
                   label="Start Time"
                   value={form.startTime}
-                  onChange={value =>
-                    setForm(previous => ({
+                  onChange={(value) =>
+                    setForm((previous) => ({
                       ...previous,
                       startTime: value,
                     }))
@@ -469,8 +452,8 @@ export default function Schedule({ onBack }: ScheduleProps) {
                 <TimeSelector
                   label="End Time"
                   value={form.endTime}
-                  onChange={value =>
-                    setForm(previous => ({
+                  onChange={(value) =>
+                    setForm((previous) => ({
                       ...previous,
                       endTime: value,
                     }))
@@ -479,11 +462,7 @@ export default function Schedule({ onBack }: ScheduleProps) {
               </div>
 
               <div className="schedule-form-actions">
-                <button
-                  type="button"
-                  onClick={cancelEditing}
-                  disabled={saving}
-                >
+                <button type="button" onClick={cancelEditing} disabled={saving}>
                   Cancel
                 </button>
 
@@ -499,209 +478,193 @@ export default function Schedule({ onBack }: ScheduleProps) {
             </div>
           )}
 
-          {!loading && commitments.map(commitment => (
-            <div
-              className="schedule-commitment"
-              key={commitment.id}
-            >
-              <div className="schedule-commitment-info">
-                <h4>{commitment.name}</h4>
-                <p>{formatDays(commitment.daysOfWeek)}</p>
-                <p>
-                  {formatTime(commitment.startTime)} –{" "}
-                  {formatTime(commitment.endTime)}
-                </p>
-              </div>
+          {!loading &&
+            commitments.map((commitment) => (
+              <div className="schedule-commitment" key={commitment.id}>
+                <div className="schedule-commitment-info">
+                  <h4>{commitment.name}</h4>
+                  <p>{formatDays(commitment.daysOfWeek)}</p>
+                  <p>
+                    {formatTime(commitment.startTime)} –{" "}
+                    {formatTime(commitment.endTime)}
+                  </p>
+                </div>
 
-              <div className="schedule-commitment-actions">
-                <button
-                  type="button"
-                  onClick={() => startEditing(commitment)}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void removeCommitment(commitment.id)}
-                >
-                  Delete
-                </button>
+                <div className="schedule-commitment-actions">
+                  <button
+                    type="button"
+                    onClick={() => startEditing(commitment)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void removeCommitment(commitment.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
-
+            ))}
         </div>
 
-        
         <div className="schedule-section">
-        <div className="schedule-section-heading">
+          <div className="schedule-section-heading">
             <h3>One-Time Commitments</h3>
 
             {!showOneTimeForm && (
-            <button
+              <button
                 type="button"
                 className="schedule-add-button"
                 onClick={startAddingOneTime}
-            >
+              >
                 + Add Commitment
-            </button>
+              </button>
             )}
-        </div>
+          </div>
 
-        {loadingOneTime && <p>Loading commitments...</p>}
+          {loadingOneTime && <p>Loading commitments...</p>}
 
-        {oneTimeError && (
+          {oneTimeError && (
             <p role="alert" className="schedule-error">
-            {oneTimeError}
+              {oneTimeError}
             </p>
-        )}
+          )}
 
-        {oneTimeMessage && (
+          {oneTimeMessage && (
             <p role="status" className="schedule-message">
-            {oneTimeMessage}
+              {oneTimeMessage}
             </p>
-        )}
+          )}
 
-        {!loadingOneTime &&
+          {!loadingOneTime &&
             oneTimeCommitments.length === 0 &&
             !showOneTimeForm && (
-            <p className="schedule-empty">
-                No one-time commitments yet.
-            </p>
+              <p className="schedule-empty">No one-time commitments yet.</p>
             )}
 
-        {showOneTimeForm && (
+          {showOneTimeForm && (
             <div className="schedule-form">
-            <h4>
+              <h4>
                 {editingOneTimeId !== null
-                ? "Edit Commitment"
-                : "New Commitment"}
-            </h4>
+                  ? "Edit Commitment"
+                  : "New Commitment"}
+              </h4>
 
-            <label htmlFor="one-time-name">
-                Commitment Name
-            </label>
+              <label htmlFor="one-time-name">Commitment Name</label>
 
-            <input
+              <input
                 id="one-time-name"
                 type="text"
                 maxLength={100}
                 placeholder="e.g. Appointment, Exam, Event"
                 value={oneTimeForm.name}
-                onChange={e =>
-                setOneTimeForm(previous => ({
+                onChange={(e) =>
+                  setOneTimeForm((previous) => ({
                     ...previous,
                     name: e.target.value,
-                }))
+                  }))
                 }
-            />
+              />
 
-            <label htmlFor="one-time-date">
-                Date
-            </label>
+              <label htmlFor="one-time-date">Date</label>
 
-            <input
+              <input
                 id="one-time-date"
                 type="date"
                 value={oneTimeForm.date}
-                onChange={e =>
-                setOneTimeForm(previous => ({
+                onChange={(e) =>
+                  setOneTimeForm((previous) => ({
                     ...previous,
                     date: e.target.value,
-                }))
+                  }))
                 }
-            />
+              />
 
-            <div className="schedule-time-row">
+              <div className="schedule-time-row">
                 <TimeSelector
-                label="Start Time"
-                value={oneTimeForm.startTime}
-                onChange={value =>
-                    setOneTimeForm(previous => ({
-                    ...previous,
-                    startTime: value,
+                  label="Start Time"
+                  value={oneTimeForm.startTime}
+                  onChange={(value) =>
+                    setOneTimeForm((previous) => ({
+                      ...previous,
+                      startTime: value,
                     }))
-                }
+                  }
                 />
 
                 <TimeSelector
-                label="End Time"
-                value={oneTimeForm.endTime}
-                onChange={value =>
-                    setOneTimeForm(previous => ({
-                    ...previous,
-                    endTime: value,
+                  label="End Time"
+                  value={oneTimeForm.endTime}
+                  onChange={(value) =>
+                    setOneTimeForm((previous) => ({
+                      ...previous,
+                      endTime: value,
                     }))
-                }
+                  }
                 />
-            </div>
+              </div>
 
-            <div className="schedule-form-actions">
+              <div className="schedule-form-actions">
                 <button
-                type="button"
-                onClick={cancelOneTimeEditing}
-                disabled={savingOneTime}
+                  type="button"
+                  onClick={cancelOneTimeEditing}
+                  disabled={savingOneTime}
                 >
-                Cancel
+                  Cancel
                 </button>
 
                 <button
-                type="button"
-                className="reminder-save"
-                onClick={() => void saveOneTimeCommitment()}
-                disabled={savingOneTime}
+                  type="button"
+                  className="reminder-save"
+                  onClick={() => void saveOneTimeCommitment()}
+                  disabled={savingOneTime}
                 >
-                {savingOneTime
-                    ? "Saving..."
-                    : "Save Commitment"}
+                  {savingOneTime ? "Saving..." : "Save Commitment"}
                 </button>
+              </div>
             </div>
-            </div>
-        )}
+          )}
 
-        {!loadingOneTime &&
+          {!loadingOneTime &&
             [...oneTimeCommitments]
-            .sort((a, b) =>
-                a.date.localeCompare(b.date) ||
-                a.startTime.localeCompare(b.startTime)
-            )
-            .map(commitment => (
-                <div
-                className="schedule-commitment"
-                key={commitment.id}
-                >
-                <div className="schedule-commitment-info">
+              .sort(
+                (a, b) =>
+                  a.date.localeCompare(b.date) ||
+                  a.startTime.localeCompare(b.startTime),
+              )
+              .map((commitment) => (
+                <div className="schedule-commitment" key={commitment.id}>
+                  <div className="schedule-commitment-info">
                     <h4>{commitment.name}</h4>
                     <p>{formatDate(commitment.date)}</p>
                     <p>
-                    {formatTime(commitment.startTime)} –{" "}
-                    {formatTime(commitment.endTime)}
+                      {formatTime(commitment.startTime)} –{" "}
+                      {formatTime(commitment.endTime)}
                     </p>
-                </div>
+                  </div>
 
-                <div className="schedule-commitment-actions">
+                  <div className="schedule-commitment-actions">
                     <button
-                    type="button"
-                    onClick={() => startEditingOneTime(commitment)}
+                      type="button"
+                      onClick={() => startEditingOneTime(commitment)}
                     >
-                    Edit
+                      Edit
                     </button>
 
                     <button
-                    type="button"
-                    onClick={() =>
+                      type="button"
+                      onClick={() =>
                         void removeOneTimeCommitment(commitment.id)
-                    }
+                      }
                     >
-                    Delete
+                      Delete
                     </button>
+                  </div>
                 </div>
-                </div>
-            ))}
-
+              ))}
         </div>
-
       </div>
     </>
-  )
+  );
 }

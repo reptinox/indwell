@@ -1,11 +1,11 @@
-import { useState } from "react"
+import { useState } from "react";
 
 type TimeSelectorProps = {
-  label?: string
-  value: string
-  onChange: (value: string) => void
-  disabled?: boolean
-}
+  label?: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+};
 
 export default function TimeSelector({
   label = "",
@@ -13,25 +13,20 @@ export default function TimeSelector({
   onChange,
   disabled = false,
 }: TimeSelectorProps) {
-  const [expanded, setExpanded] = useState(false)
-  const [hours, minutes] = value.split(":").map(Number)
+  const [expanded, setExpanded] = useState(false);
+  const [hours, minutes] = value.split(":").map(Number);
 
-  const displayHour = hours % 12 || 12
-  const period = hours >= 12 ? "PM" : "AM"
+  const displayHour = hours % 12 || 12;
+  const period = hours >= 12 ? "PM" : "AM";
 
-  function updateTime(
-    hour: number,
-    minute: number,
-    ampm: string
-  ) {
-    const hour24 = (hour % 12) + (ampm === "PM" ? 12 : 0)
+  function updateTime(hour: number, minute: number, ampm: string) {
+    const hour24 = (hour % 12) + (ampm === "PM" ? 12 : 0);
 
     onChange(
-      `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`
-    )
+      `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
+    );
   }
 
-  
   return (
     <div className="quiet-hours-time">
       <span className="quiet-hours-label">{label}</span>
@@ -89,9 +84,7 @@ export default function TimeSelector({
             aria-label={`${label} AM or PM`}
             value={period}
             disabled={disabled}
-            onChange={(e) =>
-              updateTime(displayHour, minutes, e.target.value)
-            }
+            onChange={(e) => updateTime(displayHour, minutes, e.target.value)}
           >
             <option value="AM">AM</option>
             <option value="PM">PM</option>
@@ -99,6 +92,5 @@ export default function TimeSelector({
         </div>
       )}
     </div>
-  )
-
+  );
 }

@@ -1,10 +1,10 @@
-import IndwellBannerSoloLogo from '../assets/IndwellBannerSoloLogo.png'
-import BookIcon from '../assets/BookIcon.png'
-import BibleIcon from '../assets/BibleIcon.png'
-import MagnifierIcon from '../assets/MagnifierIcon.png'
-import ProfileIcon from '../assets/ProfileIcon.png'
+import IndwellBannerSoloLogo from "../assets/IndwellBannerSoloLogo.png";
+import BookIcon from "../assets/BookIcon.png";
+import BibleIcon from "../assets/BibleIcon.png";
+import MagnifierIcon from "../assets/MagnifierIcon.png";
+import ProfileIcon from "../assets/ProfileIcon.png";
 
-import { Link } from 'react-router-dom'
+import { Link } from "react-router-dom";
 
 function Header() {
   return (
@@ -39,7 +39,7 @@ function Header() {
         </Link>
       </nav>
     </header>
-  )
+  );
 }
 
-export default Header
+export default Header;

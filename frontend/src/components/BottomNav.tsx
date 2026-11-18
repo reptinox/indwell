@@ -1,11 +1,10 @@
+import { NavLink } from "react-router-dom";
 
-import { NavLink } from 'react-router-dom'
-
-import HomeIcon from '../assets/HomeIcon.png'
-import BookIcon from '../assets/BookIcon.png'
-import BibleIcon from '../assets/BibleIcon.png'
-import MagnifierIcon from '../assets/MagnifierIcon.png'
-import ProfileIcon from '../assets/ProfileIcon.png'
+import HomeIcon from "../assets/HomeIcon.png";
+import BookIcon from "../assets/BookIcon.png";
+import BibleIcon from "../assets/BibleIcon.png";
+import MagnifierIcon from "../assets/MagnifierIcon.png";
+import ProfileIcon from "../assets/ProfileIcon.png";
 
 function BottomNav() {
   return (
@@ -30,7 +29,7 @@ function BottomNav() {
         <img src={ProfileIcon} alt="" />
       </NavLink>
     </nav>
-  )
+  );
 }
 
-export default BottomNav
+export default BottomNav;

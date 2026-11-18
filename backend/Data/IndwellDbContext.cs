@@ -183,7 +183,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
             });
         });
 
-        
+
         modelBuilder.Entity<ScriptureCache>(entity =>
         {
             entity.HasKey(c => c.Id);

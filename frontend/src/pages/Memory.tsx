@@ -4,5 +4,5 @@ export default function Memory() {
       <h1>Memory</h1>
       <p>Memorization practice is coming soon.</p>
     </main>
-  )
+  );
 }

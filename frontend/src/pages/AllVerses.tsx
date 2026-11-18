@@ -1,53 +1,50 @@
-
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react";
 import SavedPassageList, {
   type SavedPassage,
-} from '../components/SavedPassageList'
+} from "../components/SavedPassageList";
 
 export default function AllVerses() {
-
-  const [passages, setPassages] = useState<SavedPassage[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [passages, setPassages] = useState<SavedPassage[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    const controller = new AbortController()
+    const controller = new AbortController();
 
     async function loadPassages() {
       try {
-        const response = await fetch('/api/saved-passages', {
-          credentials: 'include',
+        const response = await fetch("/api/saved-passages", {
+          credentials: "include",
           signal: controller.signal,
-        })
+        });
 
         if (!response.ok) {
-          throw new Error('Unable to load saved passages.')
+          throw new Error("Unable to load saved passages.");
         }
 
-        const data: SavedPassage[] = await response.json()
+        const data: SavedPassage[] = await response.json();
         if (!controller.signal.aborted) {
-          setPassages(data)
+          setPassages(data);
         }
       } catch {
         if (!controller.signal.aborted) {
-          setError('Unable to load your saved verses. Please try again.')
+          setError("Unable to load your saved verses. Please try again.");
         }
       } finally {
         if (!controller.signal.aborted) {
-          setLoading(false)
+          setLoading(false);
         }
       }
     }
 
-    void loadPassages()
+    void loadPassages();
 
-    return () => controller.abort()
-  }, [])
+    return () => controller.abort();
+  }, []);
 
   return (
     <main className="my-verses-page">
       <div className="my-verses-container">
-
         <h1>All Verses</h1>
         <p>Every passage you've saved, all in one place.</p>
 
@@ -58,23 +55,23 @@ export default function AllVerses() {
         {!loading && !error && (
           <SavedPassageList
             passages={passages}
-            onPassageDeleted={passageId =>
-                setPassages(current =>
-                current.filter(passage => passage.id !== passageId)
-                )
+            onPassageDeleted={(passageId) =>
+              setPassages((current) =>
+                current.filter((passage) => passage.id !== passageId),
+              )
             }
             onFoldersChanged={(passageId, folderIds) =>
-                setPassages(current =>
-                current.map(passage =>
-                    passage.id === passageId
+              setPassages((current) =>
+                current.map((passage) =>
+                  passage.id === passageId
                     ? { ...passage, folderIds }
-                    : passage
-                )
-                )
+                    : passage,
+                ),
+              )
             }
           />
         )}
       </div>
     </main>
-  )
+  );
 }
