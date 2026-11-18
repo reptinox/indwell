@@ -1,4 +1,3 @@
-import "../App.css";
 import HomeCard from "../components/HomeCard";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";

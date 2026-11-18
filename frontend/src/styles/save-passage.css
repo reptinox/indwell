@@ -1,0 +1,92 @@
+/* =========================
+   SAVE PASSAGE DIALOG
+   ========================= */
+
+.save-passage-modal {
+  max-width: 460px;
+}
+
+.save-passage-reference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  background: #f5f1e8;
+  border: 1px solid #d8d6cd;
+  border-radius: 10px;
+}
+
+.save-passage-reference strong {
+  color: #173b35;
+  font-size: 1.05rem;
+}
+
+.save-passage-reference > span {
+  color: #6f806a;
+  font-size: 0.85rem;
+}
+
+.save-passage-modal h3 {
+  margin: 1.5rem 0 0.35rem;
+  color: #173b35;
+  font-size: 1rem;
+}
+
+.save-passage-hint {
+  margin: 0 0 1rem;
+  color: #6f806a;
+  font-size: 0.85rem;
+}
+
+.save-passage-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.save-passage-folder {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #f5f1e8;
+  border: 1px solid #d8d6cd;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.save-passage-folder:hover {
+  background: #e9e6dc;
+}
+
+.save-passage-folder-color {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 5px;
+}
+
+.save-passage-folder-name {
+  flex: 1;
+  color: #173b35;
+  font-size: 0.95rem;
+}
+
+.save-passage-folder input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #173b35;
+  cursor: pointer;
+}
+
+.save-passage-empty {
+  padding: 1rem;
+  text-align: center;
+  color: #6f806a;
+  font-size: 0.9rem;
+}

@@ -3,7 +3,7 @@ import { bibleBooks } from "../data/BibleBooks";
 import { useAuth } from "../auth/AuthContext";
 import SavePassageDialog from "../components/SavePassageDialog";
 import FolderCard from "../components/FolderCard";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 interface SearchResult {
   id: string;
@@ -24,6 +24,15 @@ function FindVerses() {
     useState(preferredTranslation);
   const [verseToSave, setVerseToSave] = useState<SearchResult | null>(null);
   const navigate = useNavigate();
+  const { topic } = useParams<{ topic: string }>();
+  const topicTitles: Record<string, string> = {
+    anxiety: "Anxiety",
+    strength: "Strength",
+    hope: "Hope",
+    faith: "Faith",
+    prayer: "Prayer",
+    wisdom: "Wisdom",
+  };
 
   async function searchBible() {
     const response = await fetch(
@@ -84,6 +93,25 @@ function FindVerses() {
     if (!book) return verse.reference;
 
     return `${book.name} ${chapter}:${verseNumber}`;
+  }
+
+  if (topic && topicTitles[topic]) {
+    return (
+      <main className="find-page">
+        <section className="find-heading">
+          <h1>{topicTitles[topic]}</h1>
+          <p>Browse Scripture by topic.</p>
+        </section>
+
+        <section className="no-search-results">
+          <h2>Curated Verses Coming Soon</h2>
+          <p>
+            We're preparing a collection of Scripture passages for this topic.
+            Check back soon!
+          </p>
+        </section>
+      </main>
+    );
   }
 
   return (

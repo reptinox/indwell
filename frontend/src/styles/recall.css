@@ -1,0 +1,179 @@
+/* =========================
+   PROGRESSIVE RECALL
+   ========================= */
+
+.recall-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 2rem 0 1rem;
+  color: #6f806a;
+  font-size: 0.95rem;
+}
+
+.recall-passage {
+  background: #f5f1e8;
+  border: 1px solid rgba(23, 59, 53, 0.12);
+  border-radius: 12px;
+  padding: 2rem;
+  line-height: 2.3;
+  color: #173b35;
+  font-size: 1.15rem;
+}
+
+.recall-word {
+  display: inline-grid;
+  position: relative;
+  margin-right: 0.4rem;
+  vertical-align: baseline;
+}
+
+.recall-word-hidden {
+  color: transparent;
+}
+
+.recall-hidden-placeholder {
+  grid-area: 1 / 1;
+  align-self: center;
+  width: 100%;
+  height: 1.15em;
+  background: #dce7d8;
+  border-radius: 4px;
+}
+
+.recall-word-measure {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.recall-actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.recall-actions button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  border: 1px solid #173b35;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.recall-actions .recall-primary-button {
+  background: #173b35;
+  color: #fff;
+}
+
+.recall-actions .recall-primary-button:hover:not(:disabled) {
+  background: #24564c;
+  transform: translateY(-2px);
+}
+
+.recall-actions .recall-secondary-button {
+  background: #f5f1e8;
+  color: #173b35;
+}
+
+.recall-actions .recall-secondary-button:hover:not(:disabled) {
+  background: #ece7dd;
+  transform: translateY(-2px);
+}
+
+.recall-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Progressive Recall typing */
+
+.recall-typing-passage {
+  position: relative;
+  cursor: text;
+}
+
+.recall-keyboard-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.recall-typing-word {
+  position: relative;
+}
+
+.recall-word-untyped {
+  color: #6f806a;
+}
+
+.recall-word-correct {
+  color: #173b35;
+}
+
+.recall-word-incorrect {
+  color: #b44848;
+}
+
+.recall-word-active::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 15%;
+  height: 65%;
+  width: 2px;
+  background: #173b35;
+  animation: recall-cursor-blink 1s step-end infinite;
+}
+
+@keyframes recall-cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.first-letter-highlight {
+  font-weight: 600;
+}
+
+@media (max-width: 650px) {
+  .recall-passage {
+    padding: 1.25rem;
+    font-size: 1rem;
+  }
+
+  .recall-actions {
+    gap: 0.5rem;
+  }
+
+  .recall-actions button {
+    padding: 0.65rem 0.9rem;
+  }
+}
+
+.recall-test-result {
+  margin-top: 1.5rem;
+  text-align: center;
+  color: #173b35;
+}
+
+.recall-test-result h2 {
+  margin-bottom: 0.5rem;
+}
+
+.recall-test-result p {
+  margin: 0.35rem 0;
+}

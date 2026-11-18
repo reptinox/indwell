@@ -1,0 +1,392 @@
+/* =========================
+   MY VERSES
+   ========================= */
+
+.my-verses-page {
+  padding: 3rem 1.5rem;
+}
+
+.my-verses-container {
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.my-verses-container h1 {
+  color: #173b35;
+  font-size: 2rem;
+  margin: 0 0 1rem;
+}
+
+.my-verses-container > p {
+  color: #6f806a;
+  margin: 0 0 2rem;
+}
+
+/* =========================
+   MY VERSES COLLECTION
+   ========================= */
+
+.all-verses-card:hover {
+  box-shadow: 0 0.6rem 1.3rem rgba(23, 59, 53, 0.2);
+  transform: translateY(-2px);
+}
+
+.all-verses-arrow {
+  display: inline-block;
+  color: #173b35;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.all-verses-card:hover .all-verses-arrow {
+  transform: translateX(0.5rem);
+}
+
+.all-verses-card {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: 100%;
+  margin: 2rem 0 2.5rem;
+  padding: 1.5rem;
+  background: #f5f1e8;
+  border: 1px solid #d8d6cd;
+  border-radius: 16px;
+  text-align: left;
+  cursor: pointer;
+  color: #173b35;
+  font: inherit;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.all-verses-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(23, 59, 53, 0.08);
+}
+
+.all-verses-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.all-verses-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.all-verses-details strong {
+  font-size: 1.15rem;
+}
+
+.all-verses-details > span {
+  color: #6f806a;
+  font-size: 0.9rem;
+}
+
+.my-folders-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.my-folders-heading h2 {
+  margin: 0;
+  color: #173b35;
+}
+
+.add-folder-button {
+  padding: 0.7rem 1.1rem;
+  background: #173b35;
+  color: #f5f1e8;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.add-folder-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.verse-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+/* Folder card and options menu */
+
+.verse-folder-wrapper {
+  position: relative;
+  border-radius: 16px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.verse-folder-wrapper:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(23, 59, 53, 0.12);
+}
+
+.verse-folder-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  min-height: 165px;
+  padding: 1.25rem;
+  border: none;
+  border-radius: 16px;
+  background: transparent;
+  color: #f5f1e8;
+  font: inherit;
+  font-weight: 600;
+  font-size: 1.05rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.verse-folder-menu-container {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.verse-folder-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #f5f1e8;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.verse-folder-menu-button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.verse-folder-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 155px;
+  padding: 0.35rem;
+  background: #f5f1e8;
+  border: 1px solid #d8d6cd;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(23, 59, 53, 0.15);
+}
+
+.verse-folder-menu button {
+  display: block;
+  width: 100%;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #173b35;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.verse-folder-menu button:hover {
+  background: rgba(111, 128, 106, 0.1);
+}
+
+.verse-folder-menu .verse-folder-delete-option {
+  color: #a94442;
+}
+
+.verse-folder-menu .verse-folder-delete-option:hover {
+  background: #f3dada;
+}
+
+@media (max-width: 650px) {
+  .verse-folder-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .verse-folder-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================
+   VERSE FOLDER FORM
+   ========================= */
+
+.folder-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.folder-modal {
+  background: #ece7dd;
+  border-radius: 18px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: #173b35;
+}
+
+.folder-modal h2 {
+  margin: 0 0 1.5rem;
+  color: #173b35;
+}
+
+.folder-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.folder-modal label {
+  font-weight: 600;
+}
+
+.folder-modal input {
+  padding: 0.8rem;
+  border: 1px solid #c9c9c0;
+  border-radius: 8px;
+  background: #f5f1e8;
+  color: #173b35;
+  font: inherit;
+}
+
+.folder-color-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.folder-color-option {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.folder-color-option.selected {
+  outline: 2px solid #173b35;
+  outline-offset: 3px;
+}
+
+.folder-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.folder-form-actions button {
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  border: 1px solid #173b35;
+  background: #f5f1e8;
+  color: #173b35;
+  font: inherit;
+  cursor: pointer;
+}
+
+.folder-form-actions button:last-child {
+  background: #173b35;
+  color: #f5f1e8;
+}
+
+.folder-form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.folder-form-error {
+  color: #a33d3d;
+}
+
+/* Button Animations */
+
+.add-folder-button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.add-folder-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(23, 59, 53, 0.18);
+  background-color: #214d45;
+}
+
+.add-folder-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+
+.folder-form-actions button:first-child:hover:not(:disabled) {
+  background-color: rgba(111, 128, 106, 0.1);
+}
+
+.folder-form-actions button:last-child:hover:not(:disabled) {
+  background-color: #214d45;
+}
+
+@keyframes folderModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.folder-modal {
+  animation: folderModalEnter 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-folder-button,
+  .folder-form-actions button {
+    transition: none;
+  }
+
+  .folder-modal {
+    animation: none;
+  }
+}

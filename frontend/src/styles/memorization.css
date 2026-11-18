@@ -1,0 +1,68 @@
+/* =========================
+   MEMORIZATION
+   ========================= */
+
+.memorization-methods {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.memorization-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.memorization-methods button,
+.memorization-sections button {
+  background: #f5f1e8;
+  border: 1px solid rgba(23, 59, 53, 0.12);
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  color: #173b35;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.memorization-methods button:hover,
+.memorization-sections button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 5px 14px rgba(23, 59, 53, 0.1);
+}
+
+.memorization-methods h2,
+.memorization-sections h2 {
+  margin: 0 0 0.5rem;
+}
+
+.memorization-methods p,
+.memorization-sections p {
+  margin: 0;
+}
+
+.memorization-sections button h2 {
+  color: #173b35;
+}
+
+.memorization-sections button p {
+  color: #6f806a;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.memorization-confirm-actions {
+  justify-content: center;
+}
+
+@media (max-width: 650px) {
+  .memorization-methods,
+  .memorization-sections {
+    grid-template-columns: 1fr;
+  }
+}

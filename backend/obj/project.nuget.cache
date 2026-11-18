@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "dFsJDKatMDA=",
+  "dgSpecHash": "xUNe8/xBypw=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Conner\\Desktop\\indwell\\backend\\backend.csproj",
+  "projectFilePath": "C:\\Users\\Conner\\Desktop\\indwellCopy\\backend\\backend.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Conner\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
     "C:\\Users\\Conner\\.nuget\\packages\\microsoft.aspnetcore.dataprotection.entityframeworkcore\\10.0.0\\microsoft.aspnetcore.dataprotection.entityframeworkcore.10.0.0.nupkg.sha512",

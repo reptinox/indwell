@@ -1,0 +1,398 @@
+/* ========================================
+   Find Verses Page
+   ======================================== */
+
+.find-page {
+  width: 100%;
+  padding: 1rem clamp(2rem, 4vw, 5rem);
+}
+
+.find-heading {
+  margin-top: -1rem;
+  margin-bottom: 2rem;
+}
+
+.find-heading h1 {
+  margin-bottom: 0.4rem;
+  font-size: 2rem;
+  color: #173b35;
+}
+
+.find-heading p {
+  margin: 0;
+  color: #6f806a;
+}
+
+.find-search {
+  display: flex;
+  width: 100%;
+  max-width: 27rem;
+  box-sizing: border-box;
+  margin: 0 auto 2rem;
+
+  background-color: #f5f1e8;
+  border-radius: 1rem;
+
+  box-shadow: 0 0.4rem 1.2rem rgba(23, 59, 53, 0.12);
+
+  transition: box-shadow 0.3s ease;
+}
+
+.find-search:focus-within {
+  box-shadow: 0 0.5rem 1.4rem rgba(23, 59, 53, 0.2);
+}
+
+.find-search input {
+  flex: 1;
+  min-width: 0;
+
+  padding: 1rem 1.25rem;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: #173b35;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.find-search input::placeholder {
+  color: #6f806a;
+}
+
+.find-search button {
+  margin: 0.4rem;
+  padding: 0 1.5rem;
+
+  border: none;
+  border-radius: 0.75rem;
+
+  background-color: #173b35;
+  color: #f5f1e8;
+
+  font-family: inherit;
+  font-size: 1rem;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.find-search button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.3rem 0.7rem rgba(23, 59, 53, 0.25);
+}
+
+.find-topics h2 {
+  color: #173b35;
+  padding-bottom: 1rem;
+}
+
+.find-topics .verse-folder-card {
+  text-decoration: none;
+}
+
+.find-topics .verse-folder-grid {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+/* ========================================
+   TOPIC CARDS
+   ======================================== */
+
+.topic-card-grid {
+  width: 75%;
+  margin: 0 auto;
+
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+
+  gap: clamp(1rem, 2vw, 2rem);
+}
+
+/* ----- Individual Card ----- */
+
+.topic-card {
+  min-width: 0;
+
+  padding: clamp(1.25rem, 2vw, 2rem);
+
+  display: flex;
+  flex-direction: column;
+
+  background-color: #f5f1e8;
+
+  color: #173b35;
+
+  border: 1px solid rgba(23, 59, 53, 0.1);
+  border-radius: 1rem;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  box-shadow: 0 0.4rem 1.2rem rgba(23, 59, 53, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.topic-card:hover {
+  transform: translateY(-5px);
+
+  box-shadow: 0 0.7rem 1.5rem rgba(23, 59, 53, 0.25);
+}
+
+/* ----- Card Text ----- */
+
+.topic-card h2 {
+  margin: 0 0 0.6rem;
+
+  color: #173b35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.topic-card p {
+  margin: 0;
+
+  color: #6f806a;
+
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* ----- Card Arrow ----- */
+
+.topic-card-arrow {
+  margin-top: auto;
+  align-self: flex-end;
+
+  padding-top: 1rem;
+
+  color: #173b35;
+
+  font-size: 2.2rem;
+  font-weight: 300;
+
+  line-height: 1;
+}
+
+/* ========================================
+   SEARCH RESULTS
+   ========================================= */
+
+.search-results {
+  width: 75%;
+  margin: 0 auto;
+}
+
+/* ----- Results Heading ----- */
+
+.search-results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 1rem;
+}
+
+.search-results-heading h2 {
+  margin: 0;
+
+  color: #173b35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.search-results-heading span {
+  color: #6f806a;
+
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* ----- Results List ----- */
+
+.search-results-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.8rem;
+}
+
+/* ----- Individual Result Card ----- */
+
+.search-result-card {
+  display: flex;
+  align-items: left;
+  justify-content: space-between;
+
+  gap: 2rem;
+
+  padding: 1rem 1.25rem;
+
+  background-color: #f5f1e8;
+
+  border: 1px solid rgba(23, 59, 53, 0.1);
+  border-radius: 1rem;
+
+  box-shadow: 0 0.3rem 1rem rgba(23, 59, 53, 0.12);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-result-card:hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 0.5rem 1.2rem rgba(23, 59, 53, 0.18);
+}
+
+/* ----- Verse Content ----- */
+
+.search-result-content {
+  min-width: 0;
+  text-align: left;
+  flex: 1;
+}
+
+.search-result-content h3 {
+  margin: 0 0 0.35rem;
+
+  color: #173b35;
+
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.search-result-content p {
+  margin: 0;
+
+  color: #6f806a;
+
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* ----- Add Verse Button ----- */
+
+.search-result-add {
+  flex-shrink: 0;
+
+  width: 2.5rem;
+  height: 2.5rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  background-color: #ece7dd;
+  color: #173b35;
+
+  border: none;
+  border-radius: 50%;
+
+  font-family: inherit;
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search-result-add:hover {
+  transform: scale(1.08);
+
+  background-color: #e3ddd1;
+
+  box-shadow: 0 0.25rem 0.6rem rgba(23, 59, 53, 0.15);
+}
+
+/* ----- Load More Button ----- */
+
+.load-more-button {
+  display: block;
+
+  margin: 1.5rem auto 0;
+  padding: 0.7rem 1.75rem;
+
+  background-color: #173b35;
+  color: #ece7dd;
+
+  border: none;
+  border-radius: 0.75rem;
+
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  box-shadow: 0 0.3rem 0.8rem rgba(23, 59, 53, 0.18);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.load-more-button:hover {
+  transform: translateY(-2px);
+
+  box-shadow: 0 0.5rem 1rem rgba(23, 59, 53, 0.25);
+}
+
+@media (max-width: 768px) {
+  .search-results {
+    width: 100%;
+  }
+
+  .no-search-results {
+    width: 100%;
+  }
+}
+
+/* ========================================
+   NO SEARCH RESULTS
+   ========================================= */
+
+.no-search-results {
+  width: 75%;
+
+  margin: 2rem auto 0;
+
+  text-align: center;
+}
+
+.no-search-results h2 {
+  margin: 0 0 0.5rem;
+
+  color: #173b35;
+
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+.no-search-results p {
+  margin: 0;
+
+  color: #6f806a;
+
+  font-size: 1rem;
+}

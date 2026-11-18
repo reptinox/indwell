@@ -2244,11 +2244,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Conner\\Desktop\\indwell\\backend\\backend.csproj",
+      "projectUniqueName": "C:\\Users\\Conner\\Desktop\\indwellCopy\\backend\\backend.csproj",
       "projectName": "backend",
-      "projectPath": "C:\\Users\\Conner\\Desktop\\indwell\\backend\\backend.csproj",
+      "projectPath": "C:\\Users\\Conner\\Desktop\\indwellCopy\\backend\\backend.csproj",
       "packagesPath": "C:\\Users\\Conner\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Conner\\Desktop\\indwell\\backend\\obj\\",
+      "outputPath": "C:\\Users\\Conner\\Desktop\\indwellCopy\\backend\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\Conner\\AppData\\Roaming\\NuGet\\NuGet.Config"
