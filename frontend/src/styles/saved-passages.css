@@ -113,6 +113,7 @@
   z-index: 11;
 }
 
+/* Keep an open menu above resting cards after the pointer leaves its card. */
 .saved-passage-card:has(.saved-passage-menu) {
   z-index: 10;
 }

@@ -43,6 +43,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
                 .HasForeignKey(t => t.PendingRegistrationId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        // Preference rows are created on first save. Account deletion removes them.
         modelBuilder.Entity<ReminderPreferences>(entity =>
         {
             entity.HasKey(p => p.Id);
@@ -67,6 +68,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // Commitments belong to an account and are removed with it.
         modelBuilder.Entity<WeeklyCommitment>(entity =>
         {
             entity.HasKey(c => c.Id);
@@ -107,7 +109,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
                 p.Translation
             }).IsUnique();
 
-            // Allows composite foreign keys to reference (UserId, Id)
+            // Folder links and memorization progress reference the passage together with its owner.
             entity.HasAlternateKey(p => new { p.UserId, p.Id });
 
             entity.HasOne<User>()
@@ -123,7 +125,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
         {
             entity.HasKey(f => f.Id);
 
-            // Allows composite foreign keys to reference (UserId, Id)
+            // Folder links reference the folder together with its owner.
             entity.HasAlternateKey(f => new { f.UserId, f.Id });
 
             entity.HasIndex(f => f.UserId);
@@ -146,7 +148,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
                 pf.VerseFolderId
             });
 
-            // Passage must belong to the same user
+            // Both foreign keys share UserId so the database enforces same-owner links.
             entity.HasOne<SavedPassage>()
                 .WithMany()
                 .HasForeignKey(pf => new
@@ -161,7 +163,6 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
                 })
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Folder must belong to the same user
             entity.HasOne<VerseFolder>()
                 .WithMany()
                 .HasForeignKey(pf => new
@@ -214,6 +215,7 @@ public class IndwellDbContext(DbContextOptions<IndwellDbContext> options)
 
         modelBuilder.Entity<MemorizationProgress>(entity =>
         {
+            // Each saved passage has at most one progress record, which is deleted with it.
             entity.HasKey(progress => progress.Id);
 
             entity.HasIndex(progress => new

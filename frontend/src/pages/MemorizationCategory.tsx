@@ -44,6 +44,7 @@ export default function MemorizationCategory() {
   useEffect(() => {
     async function loadData() {
       try {
+        // Progress supplies status and review dates. Saved passages supply Scripture and references.
         const [progressResponse, passagesResponse] = await Promise.all([
           fetch("/api/memorization", { credentials: "include" }),
           fetch("/api/saved-passages", { credentials: "include" }),

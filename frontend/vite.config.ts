@@ -8,6 +8,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(({ command }) => {
   let https;
+  // Use the ASP.NET development certificate so local requests can use secure auth cookies.
   if (command === "serve") {
     // Re-export on startup so certificate renewal is picked up automatically.
     // node_modules is ignored by Git; private keys must never enter source control.
@@ -82,6 +83,7 @@ export default defineConfig(({ command }) => {
         workbox: {
           globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
 
+          // Serve the app shell for client routes and leave API traffic on the network.
           navigateFallback: "/index.html",
 
           navigateFallbackDenylist: [/^\/api\//],

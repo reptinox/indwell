@@ -108,6 +108,7 @@
   box-shadow: none;
 }
 
+/* Leave room to scroll the final lines and chapter controls above the fixed action bar. */
 .bible-page:has(.bible-selection-bar) .bible-passage {
   padding-bottom: 5rem;
 }

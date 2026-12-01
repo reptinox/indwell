@@ -16,7 +16,7 @@ public static class OneTimeCommitmentEndpoints
             .RequireAuthorization();
 
 
-        // Get all active one-time commitments for the current user.
+        // Prune expired commitments when the user's schedule is loaded.
         group.MapGet("", async (
             ClaimsPrincipal user,
             IndwellDbContext db) =>
@@ -101,6 +101,7 @@ public static class OneTimeCommitmentEndpoints
                 });
             }
 
+            // Preserve the creation time zone so later profile changes do not shift expiry.
             var commitment = new OneTimeCommitment
             {
                 UserId = userId.Value,
@@ -139,6 +140,7 @@ public static class OneTimeCommitmentEndpoints
 
             if (commitment is null) return Results.NotFound();
 
+            // Edits still use the time zone stored on the commitment.
             if (HasInvalidTime(
                 request.Date,
                 request.StartTime,

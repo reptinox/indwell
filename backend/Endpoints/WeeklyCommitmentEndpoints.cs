@@ -132,6 +132,7 @@ public static class WeeklyCommitmentEndpoints
             request.Name.Trim().Length > 100)
             return false;
 
+        // Use the same Sunday = 0 weekday numbering as the schedule UI.
         if (request.DaysOfWeek is null ||
             request.DaysOfWeek.Length == 0 ||
             request.DaysOfWeek.Any(day => day < 0 || day > 6))

@@ -24,6 +24,7 @@ function ScriptureReminders({
   onBack,
   onOpenSchedule,
 }: ScriptureRemindersProps) {
+  // Compare the draft with the last persisted settings before leaving the panel.
   const [saved, setSaved] = useState<ReminderPreferences | null>(null);
   const [draft, setDraft] = useState<ReminderPreferences | null>(null);
 
@@ -107,6 +108,7 @@ function ScriptureReminders({
     draft !== null &&
     JSON.stringify(saved) !== JSON.stringify(draft);
 
+  // Enabled specific-time reminders need a nonempty list of distinct times.
   const invalidTimes =
     draft?.mode === "specific" &&
     draft.enabled &&

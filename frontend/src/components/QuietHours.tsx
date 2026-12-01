@@ -62,6 +62,7 @@ function QuietHours({ onBack }: QuietHoursProps) {
     setSuccess(false);
   }
 
+  // Allow a window to cross midnight. Equal times would leave the interval ambiguous.
   async function handleSave() {
     if (preferences.startTime === preferences.endTime) {
       setError("Start and end times must be different.");

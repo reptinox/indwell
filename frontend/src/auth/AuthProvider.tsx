@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AuthContext, type User } from "./AuthContext";
 import { initializeTimeZone } from "../services/timeZoneService";
 
+// Send the session cookie and the custom header required by the API's non-GET auth routes.
 async function authRequest(path: string, body?: object) {
   const response = await fetch(`/api/auth/${path}`, {
     method: "POST",
@@ -42,15 +43,16 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Prevent stale async responses from updating authentication state.
+  // A newer session operation supersedes older responses, even if they are still queued.
   const generation = useRef(0);
 
-  // Serialize authentication changes and time zone initialization.
+  // Finish each cookie or time zone operation before starting the next one.
   const operationQueue = useRef<Promise<void>>(Promise.resolve());
 
   function enqueue<T>(operation: () => Promise<T>): Promise<T> {
     const result = operationQueue.current.then(operation);
 
+    // Keep the queue usable after a failed operation while returning the error to its caller.
     operationQueue.current = result.then(
       () => undefined,
       () => undefined,
@@ -79,7 +81,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Restore an existing session when the application starts.
+  // Restore the cookie-backed session on startup and discard results after effect cleanup.
   useEffect(() => {
     const controller = new AbortController();
     const currentGeneration = ++generation.current;
@@ -225,6 +227,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     });
   }
 
+  // Accept profile updates only while the same account is signed in.
   function updateUser(updatedUser: User) {
     setUser((previous) => {
       if (!previous || previous.id !== updatedUser.id) {

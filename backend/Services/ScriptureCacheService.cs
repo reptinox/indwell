@@ -14,6 +14,7 @@ public class ScriptureCacheService(
     private static readonly TimeSpan CacheLifetime =
         TimeSpan.FromDays(14);
 
+    // Share passage text across accounts by reference and translation, refreshing stale entries on read.
     public async Task<string?> GetPassageTextAsync(
         string book,
         int startChapter,
@@ -53,6 +54,7 @@ public class ScriptureCacheService(
         var client = httpClientFactory.CreateClient();
         client.DefaultRequestHeaders.Add("api-key", apiKey);
 
+        // Request plain verse text so headings and numbers do not become recall prompts.
         var url =
             $"https://api.scripture.api.bible/v1/bibles/{bibleId}/passages/{passageId}" +
             "?content-type=text&include-notes=false&include-titles=false" +

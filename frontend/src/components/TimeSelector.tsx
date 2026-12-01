@@ -19,6 +19,7 @@ export default function TimeSelector({
   const displayHour = hours % 12 || 12;
   const period = hours >= 12 ? "PM" : "AM";
 
+  // Show a 12-hour picker while keeping zero-padded 24-hour values for the API.
   function updateTime(hour: number, minute: number, ampm: string) {
     const hour24 = (hour % 12) + (ampm === "PM" ? 12 : 0);
 

@@ -14,6 +14,7 @@ namespace backend.Endpoints;
 
 public static class AuthEndpoints
 {
+    // Reuse success messages when the address is ineligible to limit account disclosure.
     private const string RegistrationMessage =
         "If this email can be registered, a verification link will be sent.";
 
@@ -30,7 +31,7 @@ public static class AuthEndpoints
     {
         var group = app.MapGroup("/api/auth");
 
-        // Current user
+        // Restore the frontend session from the authentication cookie.
         group.MapGet("/me", async (
             HttpContext context,
             IndwellDbContext db) =>
@@ -53,7 +54,7 @@ public static class AuthEndpoints
             return Results.Ok(Profile(user));
         }).RequireAuthorization();
 
-        // Register
+        // Keep credentials in a pending registration until email ownership is verified.
         group.MapPost("/register", async (
             RegisterRequest request,
             IndwellDbContext db,
@@ -101,6 +102,7 @@ public static class AuthEndpoints
                 }
             };
 
+            // Persist the pending password hash and token before requesting email delivery.
             db.PendingRegistrations.Add(pending);
 
             try
@@ -238,9 +240,8 @@ public static class AuthEndpoints
             await using var transaction =
                 await db.Database.BeginTransactionAsync();
 
-            // Lock the parent registration, not an individual token.
-            // Different tokens belonging to the same registration
-            // must serialize through the same database row.
+            // Lock the pending registration so verification attempts using different links
+            // for the same email still serialize on one row.
             var pending = await db.PendingRegistrations
                 .FromSqlInterpolated($"""
                     SELECT p.*
@@ -398,7 +399,7 @@ public static class AuthEndpoints
                 }
             }
 
-            // All Scripture text is ready. Create the demo account.
+            // Commit the demo account and all sample data together so visitors get a complete demo.
             await using var transaction =
                 await db.Database.BeginTransactionAsync();
 
@@ -460,7 +461,7 @@ public static class AuthEndpoints
             await db.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            // Sign the visitor in normally.
+            // Issue a cookie only after the demo data has committed.
             await SignIn(context, demoUser);
 
             return Results.Ok(Profile(demoUser));
@@ -492,6 +493,7 @@ public static class AuthEndpoints
             if (result == PasswordVerificationResult.Failed)
                 return InvalidCredentials();
 
+            // Upgrade older password hashes when the hasher requests it after a successful login.
             if (result == PasswordVerificationResult.SuccessRehashNeeded)
             {
                 user.PasswordHash = hasher.HashPassword(

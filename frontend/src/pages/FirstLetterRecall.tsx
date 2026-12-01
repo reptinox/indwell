@@ -43,6 +43,7 @@ export default function FirstLetterRecall() {
 
   const words = passage?.text?.match(/\S+/g) ?? [];
 
+  // Choose which words become first-letter cues for this stage.
   function shuffleWords(nextStage: number) {
     const count = Math.ceil((words.length * STAGES[nextStage]) / 100);
     const indices = words.map((_, index) => index);
@@ -59,7 +60,7 @@ export default function FirstLetterRecall() {
     if (words.length > 0) {
       shuffleWords(stage);
     }
-    // Initialize when the passage loads.
+    // Shuffle when the passage loads. Stage changes and retries already shuffle explicitly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [passage]);
 

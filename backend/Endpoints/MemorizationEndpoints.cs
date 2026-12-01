@@ -8,6 +8,7 @@ namespace backend.Endpoints;
 
 public static class MemorizationEndpoints
 {
+    // Days between reviews after mastery, capped at the final interval.
     private static readonly int[] ReviewIntervals = { 3, 7, 14, 30, 60 };
     public static void MapMemorizationEndpoints(this WebApplication app)
     {
@@ -149,6 +150,7 @@ public static class MemorizationEndpoints
 
             var now = DateTime.UtcNow;
 
+            // Use the account's calendar day for mastery credit and UTC for review deadlines.
             var today = DateOnly.FromDateTime(
                 TimeZoneInfo.ConvertTimeFromUtc(now, timeZone));
 
@@ -162,6 +164,7 @@ public static class MemorizationEndpoints
                                 DateTimeKind.Utc),
                             timeZone));
 
+            // The browser scores the words. Apply the pass threshold to the rounded percentage.
             var accuracy = Math.Round(
                 (double)request.CorrectWords / request.TotalWords * 100,
                 2);
@@ -170,7 +173,7 @@ public static class MemorizationEndpoints
 
             if (progress.Status != "mastered")
             {
-                // Count passing tests on separate calendar days.
+                // Mastery requires passing tests on five distinct local dates.
                 if (passed &&
                     (lastSuccessfulDate is null ||
                     today > lastSuccessfulDate.Value))

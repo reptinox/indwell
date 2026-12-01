@@ -18,6 +18,7 @@ public class EmailService(
         var frontendUrl = configuration["FrontendUrl"]
             ?? "https://localhost:5173";
 
+        // The email opens the frontend, which submits the token to the verification endpoint.
         var verificationUrl =
             $"{frontendUrl.TrimEnd('/')}/verify-email?token={Uri.EscapeDataString(token)}";
 

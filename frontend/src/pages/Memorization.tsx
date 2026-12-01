@@ -43,6 +43,7 @@ export default function Memorization() {
 
   const practicing = progress.filter((p) => p.status === "practicing");
 
+  // A mastered passage needs review if its deadline has passed or the last due review failed.
   const needsRefreshing = progress.filter(
     (p) =>
       p.status === "mastered" &&

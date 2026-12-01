@@ -77,6 +77,7 @@ function TimeZoneSettings({ onBack }: TimeZoneSettingsProps) {
     }
   }
 
+  // Keep a saved ID selectable even if this browser omits it from its supported list.
   const availableTimeZones =
     savedTimeZone && !timeZones.some((zone) => zone.value === savedTimeZone)
       ? [

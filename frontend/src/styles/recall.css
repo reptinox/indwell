@@ -1,5 +1,5 @@
 /* =========================
-   PROGRESSIVE RECALL
+   RECALL PASSAGE AND CONTROLS
    ========================= */
 
 .recall-progress {
@@ -32,6 +32,7 @@
   color: transparent;
 }
 
+/* Overlay each blank on hidden sizing text so revealing a word keeps its width. */
 .recall-hidden-placeholder {
   grid-area: 1 / 1;
   align-self: center;
@@ -89,13 +90,14 @@
   cursor: not-allowed;
 }
 
-/* Progressive Recall typing */
+/* Typing and answer feedback */
 
 .recall-typing-passage {
   position: relative;
   cursor: text;
 }
 
+/* Keep a real input for keyboard focus while the passage renders its own caret. */
 .recall-keyboard-input {
   position: absolute;
   width: 1px;
@@ -164,6 +166,7 @@
   }
 }
 
+/* Test results */
 .recall-test-result {
   margin-top: 1.5rem;
   text-align: center;

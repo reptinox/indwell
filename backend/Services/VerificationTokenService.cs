@@ -12,6 +12,7 @@ public static class VerificationTokenService
         return Convert.ToHexString(bytes);
     }
 
+    // Store a digest so the database never needs the bearer token sent in the email link.
     public static string HashToken(string token)
     {
         byte[] bytes = SHA256.HashData(
