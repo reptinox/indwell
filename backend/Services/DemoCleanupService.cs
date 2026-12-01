@@ -28,6 +28,7 @@ public class DemoCleanupService(
     {
         try
         {
+            // Resolve a scoped DbContext for each run of the hosted service.
             using var scope = scopeFactory.CreateScope();
 
             var db = scope.ServiceProvider
@@ -41,6 +42,7 @@ public class DemoCleanupService(
             if (expiredUsers.Count == 0)
                 return;
 
+            // Account deletion also removes the demo's user-owned data through cascade rules.
             db.Users.RemoveRange(expiredUsers);
 
             await db.SaveChangesAsync(cancellationToken);

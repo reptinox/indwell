@@ -47,6 +47,7 @@ export default function ProgressiveRecall() {
 
   const words = passage?.text?.match(/\S+/g) ?? [];
 
+  // Randomize which words are hidden while keeping Scripture in its original order.
   function shuffleWords(nextStage: number) {
     const count = Math.ceil((words.length * STAGES[nextStage]) / 100);
 
@@ -68,7 +69,7 @@ export default function ProgressiveRecall() {
     if (words.length > 0) {
       shuffleWords(stage);
     }
-    // Initialized when the passage loads.
+    // Shuffle when the passage loads. Stage changes and retries already shuffle explicitly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [passage]);
 
@@ -77,6 +78,7 @@ export default function ProgressiveRecall() {
     shuffleWords(nextStage);
   }
 
+  // Each keystroke checks one word's first alphanumeric character and advances the cursor.
   function handleWordInput(input: string) {
     if (currentWord >= words.length || !input) return;
 

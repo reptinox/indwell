@@ -117,6 +117,7 @@ public static class ReminderEndpoints
                 @"^([01]\d|2[0-3]):[0-5]\d$")))
             return false;
 
+        // Keep both modes' settings when switching modes or turning reminders off.
         if (request.Enabled &&
             request.Mode == "specific" &&
             request.SpecificTimes.Count == 0)

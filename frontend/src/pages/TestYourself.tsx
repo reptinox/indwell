@@ -47,6 +47,7 @@ export default function TestYourself() {
     void loadPassage();
   }, [passageId]);
 
+  // Score only tokens that contain a character the first-letter check can match.
   const words = (passage?.text?.match(/\S+/g) ?? []).filter((word) =>
     /[A-Za-z0-9]/.test(word),
   );
@@ -58,6 +59,7 @@ export default function TestYourself() {
   const accuracy =
     words.length > 0 ? Math.round((correctCount / words.length) * 100) : 0;
 
+  // Submit when the attempt finishes. The API decides mastery credit and review dates.
   useEffect(() => {
     if (!completed || saved || saving) return;
 
@@ -101,7 +103,7 @@ export default function TestYourself() {
     }
   }, [loading, error, passage]);
 
-  // Restart the test and restore keyboard focus.
+  // Restart focus after React re-enables the typing input.
   function tryAgain() {
     setCurrentWord(0);
     setAnswers({});

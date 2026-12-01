@@ -8,6 +8,7 @@ type VerificationStatus =
 export default function VerifyEmail() {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  // Keep the token in memory for confirmation and remove it from the current history entry.
   const token = useRef(searchParams.get("token") ?? "");
 
   const [status, setStatus] = useState<VerificationStatus>(
@@ -29,6 +30,7 @@ export default function VerifyEmail() {
     }
   }, [searchParams, setSearchParams]);
 
+  // Require an explicit click before consuming the verification link.
   async function verify() {
     if (status !== "ready" || !token.current) return;
 

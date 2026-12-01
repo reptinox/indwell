@@ -235,7 +235,7 @@
   color: #173b35;
 }
 
-/* Move selector to the left without affecting passage position */
+/* Dock the selector beside the passage on wide screens while keeping the text centered. */
 .bible-reader.passage-open .bible-selector {
   position: absolute;
   right: calc(50% + 23rem);
@@ -254,6 +254,7 @@
   }
 }
 
+/* Keep the heading clear of the header when the reader scrolls to a new chapter. */
 .bible-passage h1 {
   scroll-margin-top: 8rem;
 
@@ -283,7 +284,7 @@
 }
 
 /* ========================================
-   PASSAGE TEXT
+   PASSAGE TEXT FROM API.BIBLE
    ========================================= */
 
 .passage-text {
@@ -464,7 +465,7 @@
     z-index: 101;
   }
 
-  /* Dropdown stays anchored below the sticky header */
+  /* Anchor the dropdown below the sticky header and reserve no extra passage space. */
   .bible-page .bible-reader .bible-selector {
     display: block;
     position: sticky;

@@ -179,6 +179,7 @@
     font-weight: 600;
   }
 
+  /* Keep the end of the page scrollable above the fixed navigation and device inset. */
   body {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }

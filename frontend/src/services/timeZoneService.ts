@@ -62,6 +62,7 @@ export async function initializeSavedTimeZone(
   return response.json();
 }
 
+// Browser detection supplies a default. The API returns the zone actually saved on the account.
 export async function initializeTimeZone(): Promise<string> {
   const detectedTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 

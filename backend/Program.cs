@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container
+// Application services and persistence
 builder.Services.AddOpenApi();
 builder.Services.AddHttpClient();
 builder.Services.AddHttpClient<EmailService>();
@@ -26,6 +26,7 @@ builder.Services.AddDbContext<IndwellDbContext>(options =>
     )
 );
 
+// Store the shared key ring in PostgreSQL so auth cookies survive restarts.
 builder.Services.AddDataProtection()
     .SetApplicationName("Indwell")
     .PersistKeysToDbContext<IndwellDbContext>();
@@ -35,11 +36,13 @@ builder.Services
     .AddCookie(options =>
     {
         options.Cookie.Name = "IndwellAuth";
+        // Allow credentialed requests across sites over HTTPS while keeping the cookie out of JavaScript.
         options.Cookie.HttpOnly = true;
         options.Cookie.SameSite = SameSiteMode.None;
         options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromDays(30);
         options.SlidingExpiration = true;
+        // Check account existence and demo expiry even when the cookie itself is still valid.
         options.Events.OnValidatePrincipal = async context =>
         {
             var userIdClaim = context.Principal?
@@ -67,6 +70,7 @@ builder.Services
                 await context.HttpContext.SignOutAsync();
             }
         };
+        // The React client handles navigation after receiving an API status code.
         options.Events.OnRedirectToLogin = context =>
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
@@ -82,6 +86,7 @@ builder.Services
 builder.Services.AddAuthorization();
 
 
+// Limit credentialed CORS requests to configured frontend origins.
 var frontendOrigins = builder.Configuration
     .GetSection("Frontend:AllowedOrigins")
     .Get<string[]>() ?? [];
@@ -98,6 +103,7 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Apply per-IP limits to selected auth endpoints and reject excess requests immediately.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode =
@@ -166,7 +172,7 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
-// Development tools
+// HTTP pipeline
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -178,11 +184,10 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// A custom header prevents cross-origin HTML forms from changing authentication.
-// Cross-origin JavaScript must pass the explicit CORS allowlist above.
+// Require a custom header on the listed non-GET routes. HTML forms cannot send it,
+// and cross-origin scripts must pass the CORS preflight.
 app.Use(async (context, next) =>
 {
-    // Protect authentication and preference settings from unwanted requests
     if ((context.Request.Path.StartsWithSegments("/api/auth") ||
          context.Request.Path.StartsWithSegments("/api/reminder-preferences") ||
          context.Request.Path.StartsWithSegments("/api/quiet-hours") ||
@@ -205,7 +210,7 @@ app.Use(async (context, next) =>
     await next();
 });
 
-// Paging endpoints
+// Proxy Scripture search and chapter requests so the provider key stays on the server.
 app.MapGet("/api/bible/search", async (
     string q,
     int offset,
@@ -270,6 +275,7 @@ app.MapGet("/api/bible/chapter", async (
     return Results.Content(content, "application/json");
 });
 
+// Profile preferences return the updated profile for the frontend auth context.
 app.MapPut("/api/auth/translation", async (
     TranslationRequest request,
     HttpContext context,

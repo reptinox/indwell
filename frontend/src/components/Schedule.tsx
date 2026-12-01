@@ -85,6 +85,7 @@ export default function Schedule({ onBack }: ScheduleProps) {
     void load();
   }, []);
 
+  // Refresh dated commitments while this view is open so the server can prune expired entries.
   useEffect(() => {
     let active = true;
     let refreshing = false;
@@ -340,6 +341,7 @@ export default function Schedule({ onBack }: ScheduleProps) {
     }
   }
 
+  // Format the date-only value locally to avoid shifting it across a calendar boundary.
   function formatDate(date: string) {
     const [year, month, day] = date.split("-").map(Number);
 

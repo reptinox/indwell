@@ -46,6 +46,7 @@ public static class SavedPassageEndpoints
                 ))
                 .ToListAsync();
 
+            // Saved passages store references. Resolve the text through the shared cache on read.
             var results = new List<object>();
 
             foreach (var passage in passages)
@@ -94,7 +95,7 @@ public static class SavedPassageEndpoints
             var folderIds = request.FolderIds?.Distinct().ToArray()
                 ?? Array.Empty<int>();
 
-            // Validate every folder belongs to the current user.
+            // Reject the request up front if any folder is missing or owned by another user.
             var validFolderCount = await db.VerseFolders
                 .CountAsync(f =>
                     f.UserId == userId.Value &&
@@ -139,6 +140,7 @@ public static class SavedPassageEndpoints
                 created = true;
             }
 
+            // Saving a known passage adds missing links and keeps its existing folders.
             var existingFolderIds = await db.SavedPassageFolders
                 .Where(pf =>
                     pf.UserId == userId.Value &&
@@ -235,7 +237,7 @@ public static class SavedPassageEndpoints
             return Results.NoContent();
         });
 
-        // Permanently remove a passage from All Verses and every folder.
+        // Deleting a passage also removes its folder links and memorization progress.
         group.MapDelete("{id:int}", async (
             int id,
             ClaimsPrincipal user,
@@ -264,6 +266,7 @@ public static class SavedPassageEndpoints
         return int.TryParse(claim, out var id) ? id : null;
     }
 
+    // Validate the reference shape and ordering before it is used to fetch Scripture.
     private static bool IsValid(SavePassageRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Book) ||

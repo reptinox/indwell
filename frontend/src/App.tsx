@@ -23,6 +23,8 @@ import RequireAuth from "./auth/RequireAuth";
 import VerifyEmail from "./pages/VerifyEmail";
 import ScrollToTop from "./components/ScrollToTop";
 
+// Scripture browsing is public. 
+// RequireAuth gates the profile, saved passages, and practice routes.
 function App() {
   return (
     <>

@@ -72,6 +72,7 @@ export default function SavePassageDialog({
   async function savePassage() {
     if (saving || loading) return;
 
+    // Search supplies a single verse ID. The reader can also supply an end verse in the same chapter.
     const parts = verseId.split(".");
 
     if (parts.length !== 3) {

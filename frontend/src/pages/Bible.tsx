@@ -5,6 +5,7 @@ import { bibleBooks, type BibleBook } from "../data/BibleBooks";
 import SavePassageDialog from "../components/SavePassageDialog";
 
 function Bible() {
+  // Keep the picker independent so browsing books leaves the loaded chapter visible.
   const [selectedBook, setSelectedBook] = useState<BibleBook | null>(null);
   const [selectedChapter, setSelectedChapter] = useState<number | null>(null);
   const [displayedBook, setDisplayedBook] = useState<BibleBook | null>(null);
@@ -49,7 +50,7 @@ function Bible() {
 
       const data = await response.json();
 
-      // Ignore an outdated request
+      // A slow response must not replace a chapter requested more recently.
       if (currentRequest !== requestId.current) return;
 
       setPassage(data.data.content);
@@ -72,6 +73,7 @@ function Bible() {
       }
 
       if (scrollToPassage) {
+        // Defer scrolling so the chapter heading has a chance to render.
         setTimeout(() => {
           passageRef.current?.scrollIntoView({
             behavior: "smooth",
@@ -90,6 +92,7 @@ function Bible() {
     }
   }
 
+  // Key restoration by account and translation so saving progress does not reload the chapter.
   useEffect(() => {
     if (authLoading || !user) return;
 
@@ -108,6 +111,8 @@ function Bible() {
     void loadChapter(book, user.lastReadChapter, false, false);
   }, [authLoading, user, preferredTranslation]);
 
+  // The provider marks verse numbers in the HTML. 
+  // Map a text click to the preceding marker.
   function getClickedVerse(
     event: React.MouseEvent<HTMLDivElement>,
   ): number | null {
@@ -127,7 +132,6 @@ function Bible() {
       return Number(directMarker.dataset.number);
     }
 
-    // Find the exact text position underneath the mouse.
     const range = document.caretRangeFromPoint(event.clientX, event.clientY);
     if (!range || !container.contains(range.startContainer)) return null;
 
@@ -147,6 +151,7 @@ function Bible() {
     return clickedVerse;
   }
 
+  // Keep the selection contiguous because the save dialog accepts a single range.
   function selectVerse(verseNumber: number) {
     setSelectedVerses((current) => {
       if (current.length === 0) {
@@ -188,6 +193,7 @@ function Bible() {
     });
   }
 
+  // Rebuild the highlight when the provider HTML changes because DOM ranges use chapter nodes.
   useEffect(() => {
     const container = passageTextRef.current;
 
@@ -227,6 +233,7 @@ function Bible() {
       range.setEnd(container, container.childNodes.length);
     }
 
+    // Split the highlight around the provider's primary section headings.
     const headings = Array.from(
       container.querySelectorAll<HTMLElement>("p.s1"),
     );
@@ -252,7 +259,6 @@ function Bible() {
         continue;
       }
 
-      // Highlight the text before this heading.
       const beforeHeading = document.createRange();
       beforeHeading.setStart(startNode, startOffset);
       beforeHeading.setEndBefore(heading);
@@ -261,12 +267,10 @@ function Bible() {
         ranges.push(beforeHeading);
       }
 
-      // Continue after the heading.
       startNode = headingEnd.startContainer;
       startOffset = headingEnd.startOffset;
     }
 
-    // Highlight the remaining Scripture text.
     const remaining = document.createRange();
     remaining.setStart(startNode, startOffset);
     remaining.setEnd(range.endContainer, range.endOffset);
@@ -283,6 +287,7 @@ function Bible() {
     };
   }, [selectedVerses, passage]);
 
+  // At a book boundary, continue into the adjacent book in canon order.
   function changeChapter(direction: "previous" | "next") {
     if (!displayedBook || !displayedChapter) return;
 
@@ -290,7 +295,6 @@ function Bible() {
       (book) => book.id === displayedBook.id,
     );
 
-    // Previous chapter
     if (direction === "previous") {
       if (displayedChapter > 1) {
         const newChapter = displayedChapter - 1;
@@ -308,7 +312,6 @@ function Bible() {
       }
     }
 
-    // Next chapter
     if (direction === "next") {
       if (displayedChapter < displayedBook.chapters) {
         const newChapter = displayedChapter + 1;

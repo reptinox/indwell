@@ -266,6 +266,7 @@
   align-items: start;
 }
 
+/* TimeSelector shares these styles across quiet hours, reminders, and commitments. */
 .quiet-hours-time {
   display: flex;
   flex-direction: column;
@@ -559,7 +560,7 @@
   }
 }
 
-/* Timezone save */
+/* Time zone and translation save button */
 
 .preferred-save {
   align-self: flex-start;

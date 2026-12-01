@@ -49,6 +49,7 @@ export default function SavedPassageList({
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Match progress to saved passage IDs so the action can offer Start or Continue.
     async function loadMemorizationProgress() {
       try {
         const response = await fetch("/api/memorization", {
@@ -167,6 +168,7 @@ export default function SavedPassageList({
     setSaving(true);
     setError("");
 
+    // The API updates one folder link per request. Send only the changes from the draft.
     const originalIds = managingPassage.folderIds;
     const additions = selectedFolders.filter((id) => !originalIds.includes(id));
     const removals = originalIds.filter((id) => !selectedFolders.includes(id));

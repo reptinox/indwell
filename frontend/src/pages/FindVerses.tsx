@@ -54,6 +54,7 @@ function FindVerses() {
     setHasMore(newVerses.length === 10);
   }
 
+  // Paginate the submitted query and translation even if the search draft has changed.
   async function loadMore() {
     const response = await fetch(
       `/api/bible/search?q=${encodeURIComponent(lastSearch)}&offset=${offset}&translation=${encodeURIComponent(resultsTranslation)}`,

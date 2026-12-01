@@ -64,8 +64,7 @@ public static class TimeZoneEndpoints
                 });
             }
 
-            // Atomic conditional update:
-            // only initialize if the saved value is still null.
+            // Keep browser detection from overwriting a time zone saved by another request.
             await db.Users
                 .Where(u =>
                     u.Id == userId.Value &&

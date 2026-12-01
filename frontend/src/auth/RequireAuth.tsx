@@ -3,6 +3,7 @@ import { useAuth } from "./AuthContext";
 
 export default function RequireAuth() {
   const { user, loading, error, refresh } = useAuth();
+  // Wait for session restoration before deciding whether to redirect to login.
   if (loading)
     return (
       <main className="auth-page">
