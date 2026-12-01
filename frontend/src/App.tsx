@@ -21,10 +21,12 @@ import TestYourself from "./pages/TestYourself";
 import MemorizationCategory from "./pages/MemorizationCategory";
 import RequireAuth from "./auth/RequireAuth";
 import VerifyEmail from "./pages/VerifyEmail";
+import ScrollToTop from "./components/ScrollToTop";
 
 function App() {
   return (
     <>
+      <ScrollToTop />
       <Header />
       <BottomNav />
 
